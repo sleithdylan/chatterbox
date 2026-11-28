@@ -19,8 +19,8 @@
 
 Chatterbox gives the bot a persona rather than making it a generic
 assistant: it has its own name, its own backstory, and speaks in character.
-The persona is entirely yours to define — name, who they are, who they know,
-what they're into — there's no built-in default. See `GLOSSARY.md` for the
+The persona is entirely yours to define: name, who they are, who they know,
+what they're into. There's no built-in default. See `GLOSSARY.md` for the
 terms this codebase uses (wake word, attention window, trigger, interrupt,
 voice session, ...).
 
@@ -67,7 +67,7 @@ and respond to its wake word.
 | `OWNER_DISCORD_USER_ID`    | Discord user ID of the bot's owner                                                                                    |
 | `ANTHROPIC_API_KEY`        | Anthropic API key for Claude                                                                                          |
 | `FISH_API_KEY`             | Fish Audio API key for voice synthesis                                                                                |
-| `FISH_VOICE_ID`            | Fish Audio voice ID to clone — `IS_OWNER_VOICE`/`OWNER_VOICE_SPEED` are derived from this                             |
+| `FISH_VOICE_ID`            | Fish Audio voice ID to clone. `IS_OWNER_VOICE`/`OWNER_VOICE_SPEED` are derived from this                              |
 | `REPLY_LANGUAGE`           | Default language the bot's replies are written in (changeable at runtime via `/language`)                             |
 | `ATTENTION_WINDOW_SECONDS` | How long (seconds) after a wake-word trigger the bot keeps responding without needing the wake word again             |
 | `TTS_STREAM_PLAYBACK`      | Stream TTS playback live instead of fully buffering first (true/false)                                                |
