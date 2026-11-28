@@ -18,6 +18,7 @@ export const SAY_TEXT_OPTION = "text";
 export const LANGUAGE_OPTION = "language";
 export const CONSENT_GRANT_SUBCOMMAND = "grant";
 export const CONSENT_REVOKE_SUBCOMMAND = "revoke";
+export const CONSENT_FORGET_SUBCOMMAND = "forget";
 
 /** Built with the bot's own name so slash command descriptions read naturally regardless of persona-data.ts's `botName`. */
 export function buildCommandDefinitions(botName: string) {
@@ -72,6 +73,11 @@ export function buildCommandDefinitions(botName: string) {
         subcommand
           .setName(CONSENT_REVOKE_SUBCOMMAND)
           .setDescription(`Stop ${botName} from capturing and transcribing your voice`),
+      )
+      .addSubcommand((subcommand) =>
+        subcommand
+          .setName(CONSENT_FORGET_SUBCOMMAND)
+          .setDescription(`Stop ${botName} from capturing your voice and delete your past transcript lines`),
       ),
   ];
 }

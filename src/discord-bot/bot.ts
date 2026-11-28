@@ -8,6 +8,7 @@ import { loadPersonaData } from "../claude-reply/persona-data-loader";
 import { startConversationTranscript } from "./conversation-transcript";
 import {
   CONSENT_COMMAND_NAME,
+  CONSENT_FORGET_SUBCOMMAND,
   JOIN_CHANNEL_ID_OPTION,
   JOIN_COMMAND_NAME,
   LANGUAGE_COMMAND_NAME,
@@ -26,6 +27,8 @@ import { handleConsentCommand, type ConsentSubcommand } from "./consent-command"
 import { hasConsented, type ConsentRecord } from "./consent-guard";
 import { loadConsentRecord, saveConsentRecord } from "./consent-store";
 import { isKnownGuild } from "./guild-guard";
+import { scrubSpeakerFromAllTranscripts } from "./transcript-redaction";
+import { sweepExpiredTranscripts } from "./transcript-retention";
 import { GuildVoiceController, type JoinVoiceChannelOptions } from "./guild-voice-controller";
 import { isOwner } from "./owner-guard";
 import {
@@ -227,6 +230,11 @@ async function handleConsentInteraction(
     loadPersonaData().botName,
   );
   setConsent(result.consent);
+
+  if (subcommand === CONSENT_FORGET_SUBCOMMAND) {
+    scrubSpeakerFromAllTranscripts(resolveSpeaker(interaction.client, interaction.user.id));
+  }
+
   await interaction.reply({ content: result.reply, ephemeral: true });
 }
 
@@ -273,6 +281,12 @@ export function createDiscordBot(env: Env): Client {
     consentRecord = next;
     saveConsentRecord(consentRecord);
   };
+
+  // Best-effort background sweep — not latency-sensitive, so a plain
+  // setInterval is fine. Runs once now and then on a recurring interval for
+  // the lifetime of the process.
+  sweepExpiredTranscripts(env.TRANSCRIPT_RETENTION_DAYS);
+  setInterval(() => sweepExpiredTranscripts(env.TRANSCRIPT_RETENTION_DAYS), 24 * 60 * 60 * 1000);
 
   const live: LiveVoiceWiring = {
     conversation: createVoiceConversation(env, voiceController, ttsAdapter, (userId) =>
