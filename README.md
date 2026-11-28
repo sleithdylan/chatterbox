@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="./LICENSE"><img src="https://shieldcn.dev/github/license/sleithdylan/chatterbox.svg?variant=secondary" alt="License: MIT" /></a>
-  <a href="https://github.com/sleithdylan/chatterbox/commits/master"><img src="https://shieldcn.dev/github/last-commit/sleithdylan/chatterbox.svg?variant=secondary" alt="Last commit" /></a>
+  <a href="https://github.com/sleithdylan/chatterbox/commits/main"><img src="https://shieldcn.dev/github/last-commit/sleithdylan/chatterbox.svg?variant=secondary" alt="Last commit" /></a>
   <a href="https://github.com/sleithdylan/chatterbox/stargazers"><img src="https://shieldcn.dev/github/stars/sleithdylan/chatterbox.svg?variant=secondary" alt="GitHub stars" /></a>
   <a href="https://github.com/sleithdylan/chatterbox/issues"><img src="https://shieldcn.dev/github/issues/sleithdylan/chatterbox.svg?variant=secondary" alt="Open issues" /></a>
 </p>
