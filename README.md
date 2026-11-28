@@ -26,6 +26,33 @@ voice session, ...).
 
 ## Getting started
 
+Chatterbox is BYO-keys. You'll need your own Discord bot, Anthropic API key,
+and Fish Audio API key before it'll run. Anthropic and Fish Audio are both
+metered, paid APIs, so running the bot costs money on both, not just
+Discord.
+
+Prerequisites: Node `>=24.22.0` (see `.node-version`) and pnpm `12.3.4`
+(see `packageManager` in `package.json`).
+
+- **Discord.** Create an application and bot in the
+  [Discord Developer Portal](https://discord.com/developers/applications),
+  following Discord's [bot setup guide](https://discord.com/developers/docs/quick-start/getting-started)
+  to create the app, add a bot user, and grab the token and client ID. Under
+  Bot, Privileged Gateway Intents, enable nothing extra; Chatterbox only
+  needs the default `Guilds` and `Guild Voice States` intents. When
+  generating the invite URL under OAuth2, URL Generator, select the `bot`
+  and `applications.commands` scopes, and under bot permissions pick at
+  least `View Channel`, `Connect`, and `Speak`. You'll also need your own
+  Discord user ID for `OWNER_DISCORD_USER_ID` and the server's guild ID for
+  `DISCORD_GUILDS`. Enable Developer Mode in Discord's Advanced settings
+  first, then right-click your name or the server icon and "Copy ID".
+- **Anthropic.** Create an API key at
+  [console.anthropic.com](https://console.anthropic.com/).
+- **Fish Audio.** Create an API key at [fish.audio](https://fish.audio/) for
+  voice synthesis, and grab a voice ID from the
+  [Fish Audio model library](https://fish.audio/discovery) (or clone your
+  own voice there) for `FISH_VOICE_ID`.
+
 ```sh
 git clone https://github.com/sleithdylan/chatterbox.git
 cd chatterbox
@@ -34,7 +61,8 @@ cp .env.example .env
 
 Fill in `.env` with your own Discord, Anthropic, and Fish Audio keys — see
 the [environment variables](#environment-variables) table below for what
-each one does and where to get it.
+each one does and where to get it. Never commit `.env`. It's already
+gitignored, but double-check before pushing a fork.
 
 ```sh
 cp src/claude-reply/persona-data.example.ts src/claude-reply/persona-data.ts
@@ -98,8 +126,8 @@ See `docs/CONFIGURATION.md` for more on how these are validated and used.
 
 ## Roadmap
 
-No committed roadmap yet — this is a personal project, evolved as needs come
-up. Open an issue if you have ideas.
+No committed roadmap yet. This is a personal project that evolves as needs
+come up. Open an issue if you have ideas.
 
 ## Contributing
 
