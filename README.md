@@ -135,9 +135,9 @@ left unmounted, so transcripts don't silently accumulate on your host — see
 `docs/CONFIGURATION.md` for the retention story.
 
 Before inviting real users, read [`PRIVACY.md`](./PRIVACY.md) and adapt it
-for your own server — it's a template you post to your members, disclosing
-what's collected and how to request deletion, not something this project
-can guarantee compliance on your behalf.
+for your own server. It's a template you post to your members, disclosing
+what's collected and how to request deletion. This project can't
+guarantee compliance on your behalf.
 
 To rebuild after pulling changes: `docker compose up -d --build`. To check
 on the container: `docker compose ps` / `docker compose logs -f`.
