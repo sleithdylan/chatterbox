@@ -13,10 +13,15 @@ RUN corepack enable && corepack prepare pnpm@12.3.4 --activate
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
 
-# Requires src/claude-reply/persona-data.ts to already exist in the build
-# context (gitignored, copied by Docker like any other tracked-or-not file
-# under src/) — see README "Self-hosting" for why this fails the image
-# build rather than container start.
+# src/claude-reply/persona-data.ts is gitignored, so a build from a plain git
+# checkout (Railway, CI) won't have it on disk. `pnpm build` runs
+# scripts/generate-persona-data.mjs first, which writes that file from
+# PERSONA_DATA_JSON if it isn't already present — see README "Self-hosting".
+# Railway injects service variables as build args for Dockerfile builds, so
+# declaring the ARG here is enough to surface it to that script via ENV.
+ARG PERSONA_DATA_JSON
+ENV PERSONA_DATA_JSON=$PERSONA_DATA_JSON
+
 COPY . .
 RUN pnpm build
 
