@@ -104,6 +104,55 @@ and respond to its wake word.
 
 See `docs/CONFIGURATION.md` for more on how these are validated and used.
 
+## Self-hosting
+
+Chatterbox ships a `Dockerfile` and `docker-compose.yml`, so you can build
+and run it without installing Node, pnpm, or ffmpeg locally.
+
+```sh
+git clone https://github.com/sleithdylan/chatterbox.git
+cd chatterbox
+cp .env.example .env
+cp src/claude-reply/persona-data.example.ts src/claude-reply/persona-data.ts
+```
+
+Fill in `.env` — see the [environment variables](#environment-variables) table
+above for what each one does — then fill in `persona-data.ts` with your own
+persona.
+
+`persona-data.ts` is a build-time TypeScript import, not something read at
+runtime, so it has to exist *before* `docker build` runs — a missing file
+fails the image build itself, not container start.
+
+```sh
+docker compose up -d
+```
+
+This builds the image, starts the bot with `.env` loaded, persists
+`data/consent.json` across restarts and rebuilds via a named volume, and
+reports container health against `GET /health`. `logs/` is deliberately
+left unmounted, so transcripts don't silently accumulate on your host — see
+`docs/CONFIGURATION.md` for the retention story.
+
+To rebuild after pulling changes: `docker compose up -d --build`. To check
+on the container: `docker compose ps` / `docker compose logs -f`.
+
+### Deploy on Railway
+
+[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/template/<TEMPLATE_CODE>)
+
+Clicking the badge above deploys Chatterbox on [Railway](https://railway.com/)
+from a prebuilt template, once one exists — Railway has no mechanism for
+minting a template from repo files alone, so `<TEMPLATE_CODE>` above is a
+placeholder until the maintainer publishes one by hand (see
+`scripts/railway-wizard.mjs`).
+
+### Other platforms
+
+[Cloudways](https://www.cloudways.com/)' Managed AI Agents product
+currently has no mechanism for deploying an arbitrary GitHub repo, so no
+Cloudways deploy button is offered here.
+
 ## Commands
 
 | Command              | Purpose             |

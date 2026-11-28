@@ -21,6 +21,7 @@ Copy `.env.example` to `.env`:
 | `REPLY_LANGUAGE` | `English` | Default language the bot's replies are written in (overridable at runtime via `/language`, or by anyone in the voice channel saying "Hey `<botName>`, speak in `<language>`" — see ADR-0003) |
 | `ATTENTION_WINDOW_SECONDS` | `600` | How long after a wake-word trigger the bot keeps responding to further speech without requiring the wake word again |
 | `TTS_STREAM_PLAYBACK` | `false` | Whether TTS playback streams live (lower latency) instead of fully buffering the clip first (proven audio quality) — see ADR-0005 |
+| `APPEAR_OFFLINE` | `false` | Sets the bot's Discord presence to invisible on login. Purely cosmetic — the gateway connection, voice joins, and all other behavior are unaffected |
 | `WAKE_ON_GREETING` | `false` | When `true`, also wakes the bot on a bare generic greeting ("hey", "hi", "hello", "sup", "yo", "what's up", and equivalents in several other languages) with no wake word needed — see `GREETING_WAKE_WORDS` in `src/voice-session/wake-word.ts`. Off by default since it widens false-positive risk |
 
 Validation lives in `src/env.ts` (Zod). Invalid env fails fast at boot.

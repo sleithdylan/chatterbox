@@ -1,0 +1,14 @@
+node_modules
+dist
+.git
+.github
+logs
+data
+.env
+.env.local
+coverage
+.scratch
+.vscode
+*.log
+.DS_Store
+tests
