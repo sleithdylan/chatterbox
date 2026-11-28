@@ -23,6 +23,7 @@ Copy `.env.example` to `.env`:
 | `TTS_STREAM_PLAYBACK` | `false` | Whether TTS playback streams live (lower latency) instead of fully buffering the clip first (proven audio quality) — see ADR-0005 |
 | `APPEAR_OFFLINE` | `false` | Sets the bot's Discord presence to invisible on login. Purely cosmetic — the gateway connection, voice joins, and all other behavior are unaffected |
 | `WAKE_ON_GREETING` | `false` | When `true`, also wakes the bot on a bare generic greeting ("hey", "hi", "hello", "sup", "yo", "what's up", and equivalents in several other languages) with no wake word needed — see `GREETING_WAKE_WORDS` in `src/voice-session/wake-word.ts`. Off by default since it widens false-positive risk |
+| `TRANSCRIPT_RETENTION_DAYS` | `30` | How many days a transcript file under `logs/` is kept before the retention sweep (run at startup and then on a recurring interval) deletes it. See `PRIVACY.md` and `/consent forget` |
 
 Validation lives in `src/env.ts` (Zod). Invalid env fails fast at boot.
 

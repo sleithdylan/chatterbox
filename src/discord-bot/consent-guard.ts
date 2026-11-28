@@ -15,3 +15,13 @@ export function grantConsent(consent: ConsentRecord, userId: string, grantedAt: 
 export function revokeConsent(consent: ConsentRecord, userId: string): ConsentRecord {
   return Object.fromEntries(Object.entries(consent).filter(([id]) => id !== userId));
 }
+
+/**
+ * Returns a new record with userId's grant removed, leaving `consent`
+ * untouched. Functionally identical to `revokeConsent` today, but kept as
+ * its own export so `/consent forget`'s intent reads clearly at the call
+ * site and the two actions can diverge later if needed.
+ */
+export function forgetConsent(consent: ConsentRecord, userId: string): ConsentRecord {
+  return Object.fromEntries(Object.entries(consent).filter(([id]) => id !== userId));
+}

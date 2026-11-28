@@ -1,7 +1,10 @@
-import { CONSENT_GRANT_SUBCOMMAND, CONSENT_REVOKE_SUBCOMMAND } from "./commands";
-import { grantConsent, revokeConsent, type ConsentRecord } from "./consent-guard";
+import { CONSENT_FORGET_SUBCOMMAND, CONSENT_GRANT_SUBCOMMAND, CONSENT_REVOKE_SUBCOMMAND } from "./commands";
+import { forgetConsent, grantConsent, revokeConsent, type ConsentRecord } from "./consent-guard";
 
-export type ConsentSubcommand = typeof CONSENT_GRANT_SUBCOMMAND | typeof CONSENT_REVOKE_SUBCOMMAND;
+export type ConsentSubcommand =
+  | typeof CONSENT_GRANT_SUBCOMMAND
+  | typeof CONSENT_REVOKE_SUBCOMMAND
+  | typeof CONSENT_FORGET_SUBCOMMAND;
 
 export interface ConsentCommandResult {
   /** The updated consent record to persist. */
@@ -27,6 +30,13 @@ export function handleConsentCommand(
     return {
       consent: grantConsent(consent, userId, grantedAt),
       reply: `Consent granted — ${botName} can now transcribe your voice.`,
+    };
+  }
+
+  if (subcommand === CONSENT_FORGET_SUBCOMMAND) {
+    return {
+      consent: forgetConsent(consent, userId),
+      reply: "Your consent has been revoked and your past transcript lines have been removed.",
     };
   }
 

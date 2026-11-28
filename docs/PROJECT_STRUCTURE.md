@@ -30,8 +30,10 @@ src/
 │   ├── owner-session-commands.ts  # `/status`, `/pause`, `/resume`, `/reset`, `/language` — owner check + delegation to a session dispatcher
 │   ├── owner-guard.ts       # Invoking-user-ID vs `OWNER_DISCORD_USER_ID` check
 │   ├── consent-guard.ts     # Pure per-user voice-capture consent decision/state transitions (`hasConsented`/`grantConsent`/`revokeConsent`), Discord-independent
-│   ├── consent-command.ts   # `/consent grant`/`/consent revoke` — delegates to consent-guard.ts, replies ephemerally
-│   └── consent-store.ts     # Thin `data/consent.json` read/write adapter for `ConsentRecord`; swallows and logs I/O errors like conversation-transcript.ts
+│   ├── consent-command.ts   # `/consent grant`/`/consent revoke`/`/consent forget` — delegates to consent-guard.ts, replies ephemerally
+│   ├── consent-store.ts     # Thin `data/consent.json` read/write adapter for `ConsentRecord`; swallows and logs I/O errors like conversation-transcript.ts
+│   ├── transcript-redaction.ts  # Pure `scrubSpeakerLines` + thin `logs/` scrub adapter for `/consent forget`
+│   └── transcript-retention.ts  # Pure `isTranscriptExpired` + thin `logs/` sweep adapter, run at startup and on a recurring interval
 ├── stt/                     # Speech-to-text — not HTTP-shaped, no `_module-template_` router
 │   ├── fish-stt-adapter.ts  # Fish Audio realtime ASR WebSocket (`transcribe-stream-1`, MessagePack frames), one stream per speaker
 │   └── types.ts             # SttAdapter/SttStream/SttTranscript seam types

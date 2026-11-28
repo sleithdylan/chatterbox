@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { grantConsent, hasConsented, revokeConsent, type ConsentRecord } from "./consent-guard";
+import { forgetConsent, grantConsent, hasConsented, revokeConsent, type ConsentRecord } from "./consent-guard";
 
 describe("hasConsented", () => {
   it("returns true when the user ID has a grant in the record", () => {
@@ -62,6 +62,32 @@ describe("revokeConsent", () => {
     const original: ConsentRecord = { "222": "2024-02-01T00:00:00.000Z" };
 
     const result = revokeConsent(original, "111");
+
+    expect(result).toEqual({ "222": "2024-02-01T00:00:00.000Z" });
+  });
+});
+
+describe("forgetConsent", () => {
+  it("returns a new record with the user removed", () => {
+    const original: ConsentRecord = { "111": "2024-01-01T00:00:00.000Z", "222": "2024-02-01T00:00:00.000Z" };
+
+    const result = forgetConsent(original, "111");
+
+    expect(result).toEqual({ "222": "2024-02-01T00:00:00.000Z" });
+  });
+
+  it("leaves the original record untouched", () => {
+    const original: ConsentRecord = { "111": "2024-01-01T00:00:00.000Z" };
+
+    forgetConsent(original, "111");
+
+    expect(original).toEqual({ "111": "2024-01-01T00:00:00.000Z" });
+  });
+
+  it("is a no-op (but still returns a copy) when the user had no grant", () => {
+    const original: ConsentRecord = { "222": "2024-02-01T00:00:00.000Z" };
+
+    const result = forgetConsent(original, "111");
 
     expect(result).toEqual({ "222": "2024-02-01T00:00:00.000Z" });
   });
