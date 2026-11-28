@@ -6,7 +6,10 @@
 > CCPA, or any other specific law. If you self-host this bot for a server
 > with real users, read this, adjust it for your own circumstances and
 > jurisdiction, and post the result somewhere your members can find it
-> before you start capturing voice.
+> before you start capturing voice. Responsibility for what your own
+> deployment does with this template, and for your own server's compliance
+> with whatever laws apply to it, is yours — see the project's MIT license
+> for the project's own "as is", no-warranty terms.
 
 ## What this bot collects
 
