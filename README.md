@@ -113,10 +113,12 @@ and run it without installing Node, pnpm, or ffmpeg locally.
 git clone https://github.com/sleithdylan/chatterbox.git
 cd chatterbox
 cp .env.example .env
-# fill in .env — see the environment variables table above
 cp src/claude-reply/persona-data.example.ts src/claude-reply/persona-data.ts
-# fill in persona-data.ts with your own persona
 ```
+
+Fill in `.env` — see the [environment variables](#environment-variables) table
+above for what each one does — then fill in `persona-data.ts` with your own
+persona.
 
 `persona-data.ts` is a build-time TypeScript import, not something read at
 runtime, so it has to exist *before* `docker build` runs — a missing file
