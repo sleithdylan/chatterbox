@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.local
+.DS_Store
+*.log
+logs/
+data/
+.scratch/
+src/claude-reply/persona-data.ts

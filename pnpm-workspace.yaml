@@ -1,0 +1,6 @@
+allowBuilds:
+  esbuild: true
+  ffmpeg-static: true
+
+overrides:
+  discord-api-types: 0.38.60

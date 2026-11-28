@@ -1,0 +1,41 @@
+# Configuration
+
+## Environment
+
+Copy `.env.example` to `.env`:
+
+| Variable | Default | Description |
+|---|---|---|
+| `NODE_ENV` | `development` | `development` \| `test` \| `production` |
+| `LOG_LEVEL` | unset | `debug` \| `info` \| `warn` \| `error` — overrides the `NODE_ENV`-based default (`debug` in development, `info` otherwise) |
+| `PORT` | `3000` | HTTP listen port |
+| `APP_NAME` | `Chatterbox` | Service name (logs + `X-App-Name` header) |
+| `DISCORD_BOT_TOKEN` | — | Discord bot token from the Discord Developer Portal |
+| `DISCORD_CLIENT_ID` | — | Discord application (client) ID |
+| `DISCORD_GUILDS` | — | JSON array of `{name, guildId}` objects — every Discord guild (server) the bot operates in; `name` is a human-readable label only. Interactions from any other guild are rejected — see ADR-0007 |
+| `OWNER_DISCORD_USER_ID` | — | Discord user ID of the bot's owner |
+| `ANTHROPIC_API_KEY` | — | Anthropic API key for Claude |
+| `FISH_API_KEY` | — | Fish Audio API key for voice synthesis |
+| `FISH_VOICE_ID` | — | Fish Audio voice ID to clone. `IS_OWNER_VOICE` and `OWNER_VOICE_SPEED` are derived from this (true/`1.25` only for the owner's own cloned voice, false/`1` otherwise) rather than set independently — see ADR-0007 |
+| `OWNER_FISH_VOICE_ID` | unset | The owner's own Fish Audio voice-clone ID. `IS_OWNER_VOICE`/`OWNER_VOICE_SPEED` are derived by comparing `FISH_VOICE_ID` against this — see ADR-0007. Leave unset unless you are the owner |
+| `REPLY_LANGUAGE` | `English` | Default language the bot's replies are written in (overridable at runtime via `/language`, or by anyone in the voice channel saying "Hey `<botName>`, speak in `<language>`" — see ADR-0003) |
+| `ATTENTION_WINDOW_SECONDS` | `600` | How long after a wake-word trigger the bot keeps responding to further speech without requiring the wake word again |
+| `TTS_STREAM_PLAYBACK` | `false` | Whether TTS playback streams live (lower latency) instead of fully buffering the clip first (proven audio quality) — see ADR-0005 |
+| `WAKE_ON_GREETING` | `false` | When `true`, also wakes the bot on a bare generic greeting ("hey", "hi", "hello", "sup", "yo", "what's up", and equivalents in several other languages) with no wake word needed — see `GREETING_WAKE_WORDS` in `src/voice-session/wake-word.ts`. Off by default since it widens false-positive risk |
+
+Validation lives in `src/env.ts` (Zod). Invalid env fails fast at boot.
+
+## Persisted state
+
+- `data/consent.json` — per-Discord-user-ID voice-capture consent grants (`/consent grant`/`/consent revoke`), global across every guild in `DISCORD_GUILDS`. Gitignored, same convention as `logs/`. Read once at startup by `consent-store.ts`; missing file is treated as no grants. See `.scratch/voice-capture-consent/spec.md`.
+
+## Tooling
+
+- TypeScript strict (`tsconfig.json`)
+- ESLint flat config (`eslint.config.mjs`)
+- Prettier (`.prettierrc.cjs`)
+- Node pin (`.node-version`)
+
+## Scripts
+
+See the root README for `dev`, `build`, `start`, `test`, `lint`, and `type-check`.
