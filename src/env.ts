@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { AUTO_REPLY_LANGUAGE } from './languages';
+import { PERSONA_IDS, type PersonaId } from './claude-reply/persona';
 
 const booleanString = z.preprocess((value) => {
   if (value === 'true') return true;
@@ -8,11 +10,11 @@ const booleanString = z.preprocess((value) => {
 
 /** Shared with src/logger.ts, which validates just these two fields on its own (it's constructed before the rest of env.ts's required fields are necessarily set, e.g. in tests). */
 export const nodeEnvSchema = z.enum(['development', 'test', 'production']).default('development');
-/** Overrides the NODE_ENV-based default (debug in development, info otherwise) — see src/logger.ts. */
+/** Overrides the NODE_ENV-based default (debug in development, info otherwise). See src/logger.ts. */
 export const logLevelSchema = z.enum(['debug', 'info', 'warn', 'error']).optional();
 
 export interface DiscordGuildConfig {
-  /** Human-readable label only (e.g. for logs/status) — never used to look up the guild. */
+  /** Human-readable label only (e.g. for logs/status), never used to look up the guild. */
   name: string;
   guildId: string;
 }
@@ -22,7 +24,7 @@ const discordGuildConfigSchema = z.object({
   guildId: z.string().min(1),
 });
 
-/** A JSON-encoded array of `{name, guildId}` objects — see ADR-0007. */
+/** A JSON-encoded array of `{name, guildId}` objects. See ADR-0007. */
 const discordGuildsSchema = z.string().transform((value, ctx) => {
   let parsed: unknown;
   try {
@@ -59,27 +61,30 @@ const envSchema = z.object({
   DISCORD_GUILDS: discordGuildsSchema,
   OWNER_DISCORD_USER_ID: z.string().min(1),
   ANTHROPIC_API_KEY: z.string().min(1),
+  /** Which persona the bot replies in character as. Restart the bot for a change to take effect. */
+  PERSONA: z.enum(PERSONA_IDS as [PersonaId, ...PersonaId[]]).default('normal'),
   FISH_API_KEY: z.string().min(1),
   FISH_VOICE_ID: z.string().min(1),
-  /** The owner's own Fish Audio voice clone — see ADR-0007 for why IS_OWNER_VOICE/OWNER_VOICE_SPEED are derived from matching FISH_VOICE_ID against this instead of their own env vars. Left unset, no FISH_VOICE_ID will ever match. */
+  /** The owner's own Fish Audio voice clone. See ADR-0007/ADR-0010 for why IS_OWNER_VOICE is derived from matching FISH_VOICE_ID against this instead of its own env var. Left unset, no FISH_VOICE_ID will ever match. */
   OWNER_FISH_VOICE_ID: z.string().default(''),
-  REPLY_LANGUAGE: z.string().min(1).default('English'),
+  /** Fish TTS's `prosody.speed` multiplier, sent only when IS_OWNER_VOICE is true (0.5-2.0 per Fish's API). See ADR-0004/ADR-0010. */
+  OWNER_VOICE_SPEED: z.coerce.number().min(0.5).max(2).default(1),
+  /** Default 'Auto' matches whatever language the speaker just used, per turn. See ADR-0011. Set to a fixed language (see `LANGUAGE_CHOICES` in `src/languages.ts`) to always reply in that one instead, same as a `/language` override. */
+  REPLY_LANGUAGE: z.string().min(1).default(AUTO_REPLY_LANGUAGE),
   ATTENTION_WINDOW_SECONDS: z.coerce.number().int().positive().default(600),
   /** See ADR-0005. Streaming playback shipped to cut latency but was heard to sound worse than the fully-buffered clip it replaced; default false favors audio quality until that's resolved. */
   TTS_STREAM_PLAYBACK: booleanString.default(false),
-  /** Sets the bot's Discord presence to invisible on login. Purely cosmetic — the gateway connection, voice joins, and all other behavior are unaffected. */
+  /** Sets the bot's Discord presence to invisible on login. Purely cosmetic. The gateway connection, voice joins, and all other behavior are unaffected. */
   APPEAR_OFFLINE: booleanString.default(false),
-  /** Also wakes the bot on a bare generic greeting ("hey", "hi", "sup", "what's up", ...) with no wake word needed — see `GREETING_WAKE_WORDS` in src/voice-session/wake-word.ts. Default off, since it widens false-positive risk. */
+  /** Also wakes the bot on a bare generic greeting ("hey", "hi", "sup", "what's up", ...) with no wake word needed. See `GREETING_WAKE_WORDS` in src/voice-session/wake-word.ts. Default off, since it widens false-positive risk. */
   WAKE_ON_GREETING: booleanString.default(false),
-  /** How many days a transcript file under logs/ is kept before the retention sweep deletes it — see transcript-retention.ts. */
+  /** How many days a transcript file under logs/ is kept before the retention sweep deletes it. See transcript-retention.ts. */
   TRANSCRIPT_RETENTION_DAYS: z.coerce.number().int().positive().default(30),
 });
 
 export type Env = z.infer<typeof envSchema> & {
-  /** Derived from FISH_VOICE_ID — see ADR-0007. */
+  /** Derived from FISH_VOICE_ID. See ADR-0007. */
   IS_OWNER_VOICE: boolean;
-  /** Fish TTS's `prosody.speed` multiplier, applied only when IS_OWNER_VOICE is true. Derived from FISH_VOICE_ID — see ADR-0007. */
-  OWNER_VOICE_SPEED: number;
 };
 
 export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
@@ -96,6 +101,5 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
   return {
     ...parsed.data,
     IS_OWNER_VOICE: isOwnerVoice,
-    OWNER_VOICE_SPEED: isOwnerVoice ? 1.25 : 1,
   };
 }

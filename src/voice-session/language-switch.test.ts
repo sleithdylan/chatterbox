@@ -26,6 +26,14 @@ describe("matchLanguageSwitchPhrase", () => {
     expect(matchLanguageSwitchPhrase("speak in Klingon")).toBeNull();
   });
 
+  it("matches 'switch to auto' to go back to auto-detecting the speaker's language", () => {
+    expect(matchLanguageSwitchPhrase("switch to auto")).toBe("Auto");
+  });
+
+  it("matches 'speak in auto' case-insensitively", () => {
+    expect(matchLanguageSwitchPhrase("speak in AUTO")).toBe("Auto");
+  });
+
   it("returns null for ordinary speech that isn't a language-switch phrase", () => {
     expect(matchLanguageSwitchPhrase("tell me a joke")).toBeNull();
   });

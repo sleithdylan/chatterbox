@@ -1,6 +1,7 @@
 import { Readable } from "node:stream";
 import { describe, expect, it, vi } from "vitest";
 import type { ClaudeReplyAdapter } from "../claude-reply/claude-reply-adapter";
+import { FishInsufficientCreditsError } from "../tts/fish-tts-adapter";
 import { GUARDRAIL_DEFLECTION_LINE } from "../tts/output-guardrail";
 import { VoiceSession } from "../voice-session/voice-session";
 import type { VoiceSessionAdapters } from "../voice-session/types";
@@ -18,7 +19,7 @@ const WAKE_WORD_DEPS = {
   ],
 };
 
-/** Fakes the TTS adapter's streamed response — each call to `synthesize` gets a fresh stream carrying `text`'s bytes. */
+/** Fakes the TTS adapter's streamed response. Each call to `synthesize` gets a fresh stream carrying `text`'s bytes. */
 function toAudio(text: string): Readable {
   return Readable.from(Buffer.from(text));
 }
@@ -58,6 +59,7 @@ function createDeps(overrides: Partial<VoicePipelineDeps> = {}): VoicePipelineDe
     setLanguage: vi.fn(),
     logHumanSpeech: vi.fn(),
     logBotSpeech: vi.fn(),
+    onInsufficientCredits: vi.fn(),
     ...overrides,
   };
 }
@@ -224,6 +226,49 @@ describe("handleBotIdle", () => {
 
     expect(deps.claude.reply).not.toHaveBeenCalled();
     expect(deps.session.queueLength()).toBe(1);
+  });
+});
+
+describe("handleTranscriptEvent Fish Audio insufficient-credits handling", () => {
+  it("calls onInsufficientCredits instead of throwing when speak-reply's TTS call runs out of Fish Audio credit", async () => {
+    const deps = createDeps({
+      tts: { synthesize: vi.fn(async () => { throw new FishInsufficientCreditsError("no credit"); }) },
+    });
+
+    await expect(
+      handleTranscriptEvent({ speaker: "alice", text: "Hey Jaydee what's up", isBotSpeaking: false }, deps),
+    ).resolves.toBeUndefined();
+
+    expect(deps.onInsufficientCredits).toHaveBeenCalledTimes(1);
+    expect(deps.play).not.toHaveBeenCalled();
+  });
+
+  it("calls onInsufficientCredits instead of throwing when an interrupt's TTS call runs out of Fish Audio credit", async () => {
+    const session = new VoiceSession(adapters, { ...WAKE_WORD_DEPS, random: () => 0 });
+    const deps = createDeps({
+      session,
+      interruptResponder: {
+        respondToInterrupt: vi.fn(async () => { throw new FishInsufficientCreditsError("no credit"); }),
+      },
+    });
+
+    await expect(
+      handleTranscriptEvent({ speaker: "bob", text: "Hey Jaydee stop", isBotSpeaking: true }, deps),
+    ).resolves.toBeUndefined();
+
+    expect(deps.onInsufficientCredits).toHaveBeenCalledTimes(1);
+  });
+
+  it("still lets an ordinary TTS error bubble up instead of treating it as insufficient credit", async () => {
+    const deps = createDeps({
+      tts: { synthesize: vi.fn(async () => { throw new Error("500: something went wrong"); }) },
+    });
+
+    await expect(
+      handleTranscriptEvent({ speaker: "alice", text: "Hey Jaydee what's up", isBotSpeaking: false }, deps),
+    ).rejects.toThrow("500: something went wrong");
+
+    expect(deps.onInsufficientCredits).not.toHaveBeenCalled();
   });
 });
 

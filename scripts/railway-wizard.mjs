@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Interactive, human-in-the-loop walkthrough for publishing a Railway
-// template for this repo. Not application code — maintainer tooling only.
+// template for this repo. Not application code, maintainer tooling only.
 // Does not call Railway's API; Railway has no repo-file-only deploy-button
 // mechanism, so this just prompts through the manual dashboard steps and
 // emits the README badge markdown once you have a real template code.
@@ -37,7 +37,7 @@ function stage(n, title) {
 }
 
 // Cross-platform browser open, including WSL (where neither `open` nor
-// `xdg-open` reaches the host browser — `cmd.exe /c start` does).
+// `xdg-open` reaches the host browser, but `cmd.exe /c start` does).
 function openUrl(url) {
   const isWsl =
     process.platform === 'linux' &&
@@ -84,7 +84,7 @@ const ENV_VARS = [
   ['FISH_API_KEY', 'Fish Audio API key'],
   ['FISH_VOICE_ID', 'Fish Audio voice ID to clone'],
   ['OWNER_FISH_VOICE_ID', 'optional — leave unset unless you are the owner'],
-  ['REPLY_LANGUAGE', 'default English'],
+  ['REPLY_LANGUAGE', 'default Auto (matches the speaker\'s own language)'],
   ['ATTENTION_WINDOW_SECONDS', 'default 600'],
   ['TTS_STREAM_PLAYBACK', 'default false'],
   ['APPEAR_OFFLINE', 'default false'],

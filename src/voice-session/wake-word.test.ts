@@ -3,8 +3,8 @@ import { matchWakeWord, type MatchWakeWordOptions } from "./wake-word";
 
 /**
  * A configured wake word, tuned with example ASR mishearings the way a real
- * `persona-data.ts` would (see `botName`/`wakeWordAliases`/`twoTokenWakeWordAliases`)
- * — exercises the fuzzy-matching machinery without baking any one name into
+ * `persona-data.ts` would (see `botName`/`wakeWordAliases`/`twoTokenWakeWordAliases`).
+ * Exercises the fuzzy-matching machinery without baking any one name into
  * `wake-word.ts` itself.
  */
 const BASE_OPTIONS: MatchWakeWordOptions = {

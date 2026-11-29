@@ -6,7 +6,7 @@ const personaGameSchema = z.object({
 });
 
 const personaDataSchema = z.object({
-  /** The bot's own name — drives the system prompt and the voice wake word. */
+  /** The bot's own name, drives the system prompt and the voice wake word. */
   botName: z.string().min(1),
   creatorName: z.string().min(1),
   personalityDescription: z.string().min(1),
@@ -17,7 +17,7 @@ const personaDataSchema = z.object({
   /**
    * Extra single-token ASR mishearings of `botName` to also wake on after "Hey"/"Hello"
    * (see `src/voice-session/wake-word.ts`). Tune this to your own bot's name by listening
-   * to a few real transcripts — defaults to none.
+   * to a few real transcripts. Defaults to none.
    */
   wakeWordAliases: z.array(z.string().min(1)).default([]),
   /**

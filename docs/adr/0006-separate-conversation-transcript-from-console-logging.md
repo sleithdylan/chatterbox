@@ -7,8 +7,8 @@ Accepted
 ## Context
 
 The owner wants a personal, human-readable record of what was actually said
-in voice sessions — every human utterance picked up while connected and
-everything Echo speaks aloud — kept as local `.txt` files, one per voice
+in voice sessions, every human utterance picked up while connected and
+everything Echo speaks aloud, kept as local `.txt` files, one per voice
 session, never committed to git. Separately, the codebase's existing
 `console.log`/`warn`/`error` calls (debug traces, blocked-reply warnings,
 startup/shutdown messages, error reporting) needed a real logger (Pino) with
@@ -39,7 +39,7 @@ Neither routes through the other. A blocked reply's raw text is reported via
 Pino's warn log only; the deflection line actually spoken is what lands in
 the transcript.
 
-## Considered Options
+## Considered options
 
 - **Route the transcript through Pino as a second transport** (e.g. a file
   destination with a custom formatter): rejected. Pino's line-oriented
@@ -47,7 +47,7 @@ the transcript.
   `[time] Name: message` lines, and it would couple the transcript's
   lifetime (one voice session) to a logger instance meant to live for the
   whole process.
-- **One unified logger for everything**: rejected for the same reason — it
+- **One unified logger for everything**: rejected for the same reason. It
   would force either the console logs into the transcript's plain-text shape
   (losing structure/levels) or the transcript into Pino's shape (losing
   human readability), when the two have genuinely different readers.
@@ -55,11 +55,11 @@ the transcript.
 ## Consequences
 
 - Two independent pieces of logging code exist in the repo on purpose; a
-  future reader should not try to merge them into one "logging system" —
-  see `GLOSSARY.md`'s "conversation transcript" entry for the boundary.
-- The transcript writer has no level/verbosity concept — it's an unfiltered
+  future reader should not try to merge them into one "logging system". See
+  `GLOSSARY.md`'s "conversation transcript" entry for the boundary.
+- The transcript writer has no level/verbosity concept. It's an unfiltered
   record of everything audible in one session, by design (see Q6 of the
   design discussion that produced this ADR).
 - Adding a new kind of console log (e.g. a new warning) never touches the
   transcript, and adding a new kind of spoken output (e.g. a new fixed line)
-  never touches Pino — each change only has one place to make it.
+  never touches Pino. Each change only has one place to make it.

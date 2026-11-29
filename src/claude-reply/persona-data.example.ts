@@ -1,8 +1,8 @@
 import type { PersonaData } from "./persona-data-schema";
 
 /**
- * Copy this file to `persona-data.ts` (gitignored) and fill in your own content —
- * see `persona-data-loader.ts` and `persona-data-schema.ts`.
+ * Copy this file to `persona-data.ts` (gitignored) and fill in your own content.
+ * See `persona-data-loader.ts` and `persona-data-schema.ts`.
  */
 const personaData: PersonaData = {
   botName: "Echo",
@@ -17,7 +17,7 @@ const personaData: PersonaData = {
     game: "Example Game Three",
     description: "a new release the group is currently obsessed with",
   },
-  // Tune these to your own botName by listening to a few real transcripts — see persona-data-schema.ts.
+  // Tune these to your own botName by listening to a few real transcripts. See persona-data-schema.ts.
   wakeWordAliases: [],
   twoTokenWakeWordAliases: [],
 };

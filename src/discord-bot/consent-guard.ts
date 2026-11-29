@@ -1,4 +1,4 @@
-/** `{ [discordUserId]: isoGrantTimestamp }` — the full set of users who have granted voice-capture consent. */
+/** `{ [discordUserId]: isoGrantTimestamp }`, the full set of users who have granted voice-capture consent. */
 export type ConsentRecord = Record<string, string>;
 
 /** True when userId has an active consent grant. */

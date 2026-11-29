@@ -81,16 +81,16 @@ function waitForStatus<TState extends { status: string }>(
 
 /**
  * Owns one guild's voice connection + audio player. `join()` waits for the
- * connection to reach the ready state before returning — the audio player
+ * connection to reach the ready state before returning. The audio player
  * silently drops anything played before then, with no error. `leave()` waits
  * for any in-progress speech to finish before disconnecting, then discards
- * whatever was still queued on the player — matching ticket 03's `/leave`
+ * whatever was still queued on the player, matching ticket 03's `/leave`
  * contract.
  */
 export interface SessionInfo {
   /** The voice channel currently joined, or undefined if not connected. */
   channelId: string | undefined;
-  /** When the current session connected, as an epoch-ms timestamp — undefined if not connected. */
+  /** When the current session connected, as an epoch-ms timestamp, undefined if not connected. */
   connectedAt: number | undefined;
 }
 
@@ -136,7 +136,7 @@ export class GuildVoiceController {
     this.player.play(resource);
   }
 
-  /** True while the player is actively playing/buffering a reply — false once idle or not connected. */
+  /** True while the player is actively playing/buffering a reply, false once idle or not connected. */
   isSpeaking(): boolean {
     return this.player !== undefined && this.player.state.status !== PLAYER_STATUS_IDLE;
   }

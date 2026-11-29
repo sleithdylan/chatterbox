@@ -1,4 +1,4 @@
-import { matchInterruptWord } from "./interrupt-word";
+import { matchInterruptPhrase, matchInterruptWord } from "./interrupt-word";
 import { matchWakeWord, type MatchWakeWordOptions } from "./wake-word";
 import type { ActionIntent, ClockSource, RandomSource, TranscriptEvent, VoiceSessionAdapters } from "./types";
 
@@ -7,7 +7,7 @@ interface QueuedTrigger {
   content: string;
 }
 
-/** Default attention window when a caller doesn't supply one — 10 minutes. */
+/** Default attention window when a caller doesn't supply one: 10 minutes. */
 const DEFAULT_ATTENTION_WINDOW_MS = 10 * 60 * 1000;
 
 export interface VoiceSessionDeps {
@@ -20,13 +20,13 @@ export interface VoiceSessionDeps {
    * speech without requiring the wake word again. Defaults to 10 minutes.
    */
   attentionWindowMs?: number;
-  /** Also wakes on a bare generic greeting, with no wake word/"Hey" needed — see `WAKE_ON_GREETING`. Defaults to false. */
+  /** Also wakes on a bare generic greeting, with no wake word/"Hey" needed. See `WAKE_ON_GREETING`. Defaults to false. */
   greetingWakeEnabled?: boolean;
-  /** The bot's name (and primary wake word) — see `persona-data.ts`'s `botName`. Required: this project has no baked-in bot name. */
+  /** The bot's name (and primary wake word). See `persona-data.ts`'s `botName`. Required: this project has no baked-in bot name. */
   wakeWord: string;
-  /** Extra single-token ASR mishearings of `wakeWord` to also match — see `persona-data.ts`'s `wakeWordAliases`. Defaults to none. */
+  /** Extra single-token ASR mishearings of `wakeWord` to also match. See `persona-data.ts`'s `wakeWordAliases`. Defaults to none. */
   wakeWordAliases?: string[];
-  /** Mishearings of `wakeWord` landing as two separate tokens — see `persona-data.ts`'s `twoTokenWakeWordAliases`. Defaults to none. */
+  /** Mishearings of `wakeWord` landing as two separate tokens. See `persona-data.ts`'s `twoTokenWakeWordAliases`. Defaults to none. */
   twoTokenWakeWordAliases?: Array<[string, string]>;
 }
 
@@ -39,8 +39,6 @@ export class VoiceSession {
   private readonly wakeWordOptions: MatchWakeWordOptions;
   /** Epoch ms of the most recent trigger (explicit wake-word or implicit, within the attention window), or null before the first one. */
   private lastTriggerAt: number | null = null;
-  /** The speaker currently holding the bot's attention — only their speech can trigger implicitly, so another person's (or their own mic's background noise) can't hijack the window. */
-  private awakeSpeaker: string | null = null;
 
   constructor(
     private readonly adapters: VoiceSessionAdapters,
@@ -59,34 +57,41 @@ export class VoiceSession {
 
   /**
    * Once a wake-word trigger fires, the session stays "awake" for
-   * `attentionWindowMs`, but only for the speaker who triggered it — further
-   * speech from that same speaker is treated as addressed to the bot without
-   * needing the wake word again, while anyone else (or that speaker's own mic
-   * picking up background noise misattributed to a different speaker key)
-   * still needs to say the wake word. Any accepted speech from the awake
-   * speaker (wake-worded or implicit) refreshes the window; once it lapses,
-   * the wake word is required again to get the bot's attention.
+   * `attentionWindowMs` for anyone in the channel. Any speaker's further
+   * speech is treated as addressed to the bot without needing the wake word
+   * again. Any accepted speech (wake-worded or implicit, from any speaker)
+   * refreshes the window; once it lapses, the wake word is required again to
+   * get the bot's attention.
    */
-  private isAwake(nowMs: number, speaker: string): boolean {
-    return (
-      this.lastTriggerAt !== null && this.awakeSpeaker === speaker && nowMs - this.lastTriggerAt < this.attentionWindowMs
-    );
+  private isAwake(nowMs: number): boolean {
+    return this.lastTriggerAt !== null && nowMs - this.lastTriggerAt < this.attentionWindowMs;
   }
 
   handleTranscript(event: TranscriptEvent): ActionIntent {
+    // Checked first and independently of wake-word/attention-window state, so saying
+    // the stop word and the wake word next to each other, in either order, always
+    // cuts the bot off immediately while it's speaking, even before any attention
+    // window exists from this speaker.
+    if (
+      event.isBotSpeaking &&
+      matchInterruptPhrase(event.text, this.wakeWordOptions.wakeWord, this.wakeWordOptions.wakeWordAliases)
+    ) {
+      this.lastTriggerAt = this.now();
+      return this.random() < 0.5 ? { type: "interrupt-stop" } : { type: "interrupt-sass" };
+    }
+
     const { triggered, content } = matchWakeWord(event.text, {
       ...this.wakeWordOptions,
       greetingWakeEnabled: this.greetingWakeEnabled,
     });
     const nowMs = this.now();
 
-    if (!triggered && !this.isAwake(nowMs, event.speaker)) {
+    if (!triggered && !this.isAwake(nowMs)) {
       return { type: "ignore" };
     }
 
     const effectiveContent = triggered ? content : event.text.trim();
     this.lastTriggerAt = nowMs;
-    this.awakeSpeaker = event.speaker;
 
     if (event.isBotSpeaking) {
       if (matchInterruptWord(effectiveContent)) {

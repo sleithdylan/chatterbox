@@ -13,7 +13,7 @@ const FILENAME_TIMESTAMP_PATTERN = /^(\d{4})-(\d{2})-(\d{2})_(\d{2})-(\d{2})-(\d
 
 /**
  * True when a transcript file created at `filenameTimestamp` (epoch ms) is
- * older than `retentionDays` as of `now` (epoch ms). Pure — takes both
+ * older than `retentionDays` as of `now` (epoch ms). Pure, takes both
  * times as plain numbers, same `ClockSource`-injection posture as
  * voice-session.ts, rather than reading real elapsed wall-clock time.
  */
@@ -42,7 +42,7 @@ export function sweepExpiredTranscripts(retentionDays: number, now: ClockSource 
   try {
     filenames = readdirSync(LOGS_DIR);
   } catch {
-    // No logs/ directory yet — nothing to sweep.
+    // No logs/ directory yet, nothing to sweep.
     return;
   }
 

@@ -1,4 +1,4 @@
-# AGENTS.md – AI Interaction & Execution Guide
+# AGENTS.md: AI interaction and execution guide
 
 Humans: see CONTRIBUTING.md and docs/.
 

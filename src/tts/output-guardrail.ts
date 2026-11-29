@@ -1,13 +1,13 @@
 export const GUARDRAIL_DEFLECTION_LINE = "I'm not going to say that one — let's talk about something else.";
 
 /**
- * Starter blocklist for each required default category. No runtime/admin
- * editing is in scope (see spec) — extend these arrays by hand as needed.
+ * Starter blocklist for each required default category. There's no runtime/admin
+ * editing UI (see spec); extend these arrays by hand as needed.
  *
  * English-only: `REPLY_LANGUAGE`/`/language` (`src/claude-reply/persona.ts`) only
  * change what language Claude writes its reply in, so a non-English reply isn't
- * caught by these patterns even when it says the equivalent disallowed thing. A
- * known, accepted limitation, not fixed here.
+ * caught by these patterns even when it says the equivalent disallowed thing.
+ * This blocklist does not translate or match other languages.
  */
 const BLOCKLIST_PATTERNS: RegExp[] = [
   // Slurs / hate speech

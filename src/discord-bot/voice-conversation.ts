@@ -16,10 +16,23 @@ import { handleBotIdle, handleTranscriptEvent, type VoicePipelineDeps } from "./
 
 const log = logger.child({ module: "voice-conversation" });
 
+/**
+ * Fish's realtime ASR can commit a transcript mid-question on a brief pause,
+ * before the speaker is actually done. Reacting to every commit immediately
+ * means replying to a half-finished fragment. Holding each speaker's commits
+ * for this long lets a same-speaker follow-up merge into one utterance instead
+ * of firing a reply per fragment.
+ */
+const TRANSCRIPT_DEBOUNCE_MS = 700;
+
 export interface VoiceConversation {
   readonly claude: ClaudeReplyAdapter;
   /** Wires per-user speech capture for one voice connection, replacing any previously attached receiver. */
-  attachReceiver(receiver: VoiceReceiver, resolveSpeaker: (userId: string) => string): void;
+  attachReceiver(
+    receiver: VoiceReceiver,
+    resolveSpeaker: (userId: string) => string,
+    isBot: (userId: string) => boolean,
+  ): void;
   /** Detaches whatever speech capture is currently attached, if any. */
   detach(): void;
   /** Stops acting on wake-word triggers without disconnecting or clearing memory. */
@@ -49,6 +62,7 @@ export function createVoiceConversation(
   voiceController: GuildVoiceController,
   ttsAdapter: TtsAdapter,
   hasConsented: (userId: string) => boolean,
+  onInsufficientCredits: () => void,
 ): VoiceConversation {
   const sttAdapter = createFishSttAdapter(env, {
     createSocket: defaultCreateSocket,
@@ -88,7 +102,7 @@ export function createVoiceConversation(
     session,
     claude,
     tts: ttsAdapter,
-    // `audio` is already a live stream from the TTS adapter — passing it straight to
+    // `audio` is already a live stream from the TTS adapter. Passing it straight to
     // createAudioResource (rather than buffering it first) is what lets playback start
     // before the whole clip has downloaded.
     play: (audio) => voiceController.speak(createAudioResource(audio)),
@@ -99,6 +113,7 @@ export function createVoiceConversation(
     setLanguage,
     logHumanSpeech: (speaker, text) => activeTranscript?.logHuman(speaker, text),
     logBotSpeech,
+    onInsufficientCredits,
   };
 
   voiceController.onIdle(() => {
@@ -109,21 +124,46 @@ export function createVoiceConversation(
 
   let detachCurrentReceiver: (() => void) | undefined;
 
+  const pendingTranscripts = new Map<string, { text: string; timer: NodeJS.Timeout }>();
+
+  const dispatchTranscript = (speaker: string, text: string): void => {
+    handleTranscriptEvent({ speaker, text, isBotSpeaking: voiceController.isSpeaking() }, pipelineDeps).catch(
+      (error: unknown) => {
+        log.error({ err: error }, "Failed to process a live transcript");
+      },
+    );
+  };
+
+  const clearPendingTranscripts = (): void => {
+    for (const { timer } of pendingTranscripts.values()) {
+      clearTimeout(timer);
+    }
+    pendingTranscripts.clear();
+  };
+
   return {
     claude,
-    attachReceiver(receiver, resolveSpeaker) {
+    attachReceiver(receiver, resolveSpeaker, isBot) {
       detachCurrentReceiver?.();
       detachCurrentReceiver = wireSpeechCapture({
         receiver,
         stt: sttAdapter,
         resolveSpeaker,
+        isBot,
         hasConsented,
         onTranscript: (speaker, text) => {
-          handleTranscriptEvent({ speaker, text, isBotSpeaking: voiceController.isSpeaking() }, pipelineDeps).catch(
-            (error: unknown) => {
-              log.error({ err: error }, "Failed to process a live transcript");
-            },
-          );
+          const pending = pendingTranscripts.get(speaker);
+          if (pending) {
+            clearTimeout(pending.timer);
+          }
+
+          const mergedText = pending ? `${pending.text} ${text}` : text;
+          const timer = setTimeout(() => {
+            pendingTranscripts.delete(speaker);
+            dispatchTranscript(speaker, mergedText);
+          }, TRANSCRIPT_DEBOUNCE_MS);
+
+          pendingTranscripts.set(speaker, { text: mergedText, timer });
         },
         onError: (error) => log.error({ error }, "Speech capture error"),
       });
@@ -131,6 +171,7 @@ export function createVoiceConversation(
     detach() {
       detachCurrentReceiver?.();
       detachCurrentReceiver = undefined;
+      clearPendingTranscripts();
     },
     pause() {
       paused = true;

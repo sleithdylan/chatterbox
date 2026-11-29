@@ -5,7 +5,7 @@ export interface SessionStatus {
   channelId: string | undefined;
   /** Wake-word triggers currently queued, waiting for the bot to go idle. */
   queuedTriggerCount: number;
-  /** How long the current session has been running, in milliseconds — undefined if not connected. */
+  /** How long the current session has been running, in milliseconds, undefined if not connected. */
   uptimeMs: number | undefined;
   /** The reply language currently in effect (the `REPLY_LANGUAGE` env default, or a `/language` override). */
   replyLanguage: string;

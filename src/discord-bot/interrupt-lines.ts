@@ -1,11 +1,11 @@
 /**
- * Fixed, pre-written interrupt lines — never LLM-generated, so there's no
+ * Fixed, pre-written interrupt lines, never LLM-generated, so there's no
  * added mid-speech latency and nothing that could slip past the output
  * guardrail.
  */
 export const STOP_ACKS: readonly string[] = ["Okay, okay, I'll stop.", "Alright, zipping it.", "Fine, quiet now."];
 
-/** Fixed fallback lines spoken when Claude fails to produce a reply (refusal, empty completion, API error) — never LLM-generated, so they can't fail the same way. */
+/** Fixed fallback lines spoken when Claude fails to produce a reply (refusal, empty completion, API error), never LLM-generated, so they can't fail the same way. */
 export const CLAUDE_FAILURE_LINES: readonly string[] = [
   "lagged out, didn't catch that",
   "bruh my mic cut, say again",
@@ -33,7 +33,7 @@ export const SASS_RETORTS: readonly string[] = [
   "Hard pass on stopping.",
 ];
 
-/** Returns a function that yields each line in order, looping back to the start — never random. */
+/** Returns a function that yields each line in order, looping back to the start, never random. */
 export function createLineRotation(lines: readonly string[]): () => string {
   let index = 0;
   return () => {

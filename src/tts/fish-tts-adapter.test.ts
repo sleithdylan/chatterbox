@@ -1,7 +1,7 @@
 import type { Readable } from "node:stream";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Env } from "../env";
-import { createFishTtsAdapter } from "./fish-tts-adapter";
+import { createFishTtsAdapter, FishInsufficientCreditsError } from "./fish-tts-adapter";
 
 const env = {
   FISH_API_KEY: "fish-api-key",
@@ -97,6 +97,17 @@ describe("createFishTtsAdapter", () => {
     const adapter = createFishTtsAdapter(env);
 
     await expect(adapter.synthesize("hello there")).rejects.toThrow("500: something went wrong");
+  });
+
+  it("throws FishInsufficientCreditsError (not a generic Error) when the TTS endpoint responds with 402", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({ ok: false, status: 402, text: async () => "insufficient credits" }),
+    );
+
+    const adapter = createFishTtsAdapter(env);
+
+    await expect(adapter.synthesize("hello there")).rejects.toThrow(FishInsufficientCreditsError);
   });
 
   it("still reports the status when the error response body can't be read", async () => {

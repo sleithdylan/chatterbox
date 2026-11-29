@@ -7,6 +7,12 @@ FROM node:24-bookworm-slim AS build
 
 WORKDIR /app
 
+# python3/make/g++: @discordjs/opus is a native addon. If npm's prebuilt
+# binary doesn't match this image's Node ABI/glibc, node-gyp falls back to
+# compiling from source, which needs this toolchain present.
+RUN apt-get update && apt-get install -y --no-install-recommends python3 make g++ \
+  && rm -rf /var/lib/apt/lists/*
+
 # Matches the pinned `packageManager` field in package.json.
 RUN corepack enable && corepack prepare pnpm@12.3.4 --activate
 
@@ -29,6 +35,11 @@ FROM node:24-bookworm-slim AS runtime
 
 ENV NODE_ENV=production
 WORKDIR /app
+
+# Same native-addon fallback as the build stage — this stage reinstalls
+# deps from scratch rather than reusing the build stage's node_modules.
+RUN apt-get update && apt-get install -y --no-install-recommends python3 make g++ \
+  && rm -rf /var/lib/apt/lists/*
 
 RUN corepack enable && corepack prepare pnpm@12.3.4 --activate
 

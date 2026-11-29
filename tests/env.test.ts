@@ -62,25 +62,60 @@ describe("loadEnv voice-bot config", () => {
     ).toThrowError(/DISCORD_GUILDS/);
   });
 
-  it("derives IS_OWNER_VOICE=true and OWNER_VOICE_SPEED=1.25 when FISH_VOICE_ID matches OWNER_FISH_VOICE_ID", () => {
+  it("derives IS_OWNER_VOICE=true when FISH_VOICE_ID matches OWNER_FISH_VOICE_ID", () => {
     const env = loadEnv({ ...validVoiceBotEnv, FISH_VOICE_ID: OWNER_FISH_VOICE_ID, OWNER_FISH_VOICE_ID });
 
     expect(env.IS_OWNER_VOICE).toBe(true);
-    expect(env.OWNER_VOICE_SPEED).toBe(1.25);
   });
 
-  it("derives IS_OWNER_VOICE=false and OWNER_VOICE_SPEED=1 for any other FISH_VOICE_ID", () => {
+  it("derives IS_OWNER_VOICE=false for any other FISH_VOICE_ID", () => {
     const env = loadEnv({ ...validVoiceBotEnv, FISH_VOICE_ID: "some-other-voice-id", OWNER_FISH_VOICE_ID });
 
     expect(env.IS_OWNER_VOICE).toBe(false);
-    expect(env.OWNER_VOICE_SPEED).toBe(1);
   });
 
   it("derives IS_OWNER_VOICE=false when OWNER_FISH_VOICE_ID is left unset", () => {
     const env = loadEnv(validVoiceBotEnv);
 
     expect(env.IS_OWNER_VOICE).toBe(false);
+  });
+
+  it("defaults REPLY_LANGUAGE to Auto", () => {
+    const env = loadEnv(validVoiceBotEnv);
+
+    expect(env.REPLY_LANGUAGE).toBe("Auto");
+  });
+
+  it("defaults OWNER_VOICE_SPEED to 1", () => {
+    const env = loadEnv(validVoiceBotEnv);
+
     expect(env.OWNER_VOICE_SPEED).toBe(1);
+  });
+
+  it("reads OWNER_VOICE_SPEED from the env when set", () => {
+    const env = loadEnv({ ...validVoiceBotEnv, OWNER_VOICE_SPEED: "1.5" });
+
+    expect(env.OWNER_VOICE_SPEED).toBe(1.5);
+  });
+
+  it("throws when OWNER_VOICE_SPEED is outside Fish's 0.5-2.0 range", () => {
+    expect(() => loadEnv({ ...validVoiceBotEnv, OWNER_VOICE_SPEED: "3" })).toThrowError(/OWNER_VOICE_SPEED/);
+  });
+
+  it("defaults PERSONA to normal", () => {
+    const env = loadEnv(validVoiceBotEnv);
+
+    expect(env.PERSONA).toBe("normal");
+  });
+
+  it("reads PERSONA from the env when set", () => {
+    const env = loadEnv({ ...validVoiceBotEnv, PERSONA: "gamer-slang" });
+
+    expect(env.PERSONA).toBe("gamer-slang");
+  });
+
+  it("throws when PERSONA is not a known persona id", () => {
+    expect(() => loadEnv({ ...validVoiceBotEnv, PERSONA: "pirate" })).toThrowError(/PERSONA/);
   });
 
   it("throws an aggregated error naming every missing/invalid field", () => {
