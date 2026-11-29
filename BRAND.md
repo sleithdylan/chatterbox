@@ -1,16 +1,16 @@
-# Chatterbox — Brand Brief
+# Chatterbox: Brand Brief
 
 ## Positioning
 
-Chatterbox is a self-hosted Discord bot that joins a voice channel and talks back in a cloned voice — your own, or any voice picked from Fish Audio's library — using Claude for conversation and Fish Audio for speech. It's BYO-keys: a user supplies their own Discord, Anthropic, and Fish Audio credentials and runs it themselves, from a local machine or the cloud. It's not a hosted service or a product with an app of its own — it's open source, and the GitHub repo is the entire surface anyone will see: README, setup docs, a social preview card. The reason it's worth building at all is the moment it produces — a user hearing their own cloned voice answer them in a voice channel, and their friends reacting like it's a magic trick. Consent is load-bearing to that moment: nobody is transcribed or spoken to until they explicitly `/consent grant`, and they can `/consent revoke` at any time. The brand has to carry that "wait, that's actually me" delight without ever tipping into hype, because the appeal is personal and a little uncanny, not technological.
+Chatterbox is a self-hosted Discord bot that joins a voice channel and talks back in a cloned voice, your own or any voice picked from Fish Audio's library, using Claude for conversation and Fish Audio for speech. It's BYO-keys: a user supplies their own Discord, Anthropic, and Fish Audio credentials and runs it themselves, from a local machine or the cloud. It's not a hosted service or a product with an app of its own. It's open source, and the GitHub repo is the entire surface anyone will see: README, setup docs, a social preview card. The reason it's worth building at all is the moment it produces: a user hearing their own cloned voice answer them in a voice channel, and their friends reacting like it's a magic trick. Consent matters to that moment: nobody is transcribed or spoken to until they explicitly `/consent grant`, and they can `/consent revoke` at any time. The brand has to carry that "wait, that's actually me" delight without ever tipping into hype, because the appeal is personal and a little uncanny, not technological.
 
 ## Personality
 
-**Playful** — The bot is a toy for hanging out with friends, not a utility. Copy and visuals can wink at the "I just heard myself talk" novelty instead of staying deadpan about it.
+**Playful.** The bot is a toy for hanging out with friends, not a utility. Copy and visuals can wink at the "I just heard myself talk" novelty instead of staying deadpan about it.
 
-**Warm** — The whole point is a familiar voice, often literally your own or a friend's. Nothing about the brand should feel clinical, corporate, or enterprise-grade.
+**Warm.** The whole point is a familiar voice, often literally your own or a friend's. Nothing about the brand should feel clinical, corporate, or enterprise-grade.
 
-**Quiet** — One mark, one README, no marketing push. It should look confident and settled without raising its voice — closer to a well-made tool's GitHub page than a product launch.
+**Quiet.** One mark, one README, no marketing push. It should look confident and settled without raising its voice, closer to a well-made tool's GitHub page than a product launch.
 
 ## Do
 
@@ -22,7 +22,7 @@ Chatterbox is a self-hosted Discord bot that joins a voice channel and talks bac
 
 ## Mark
 
-The logo is a circle face: two dot eyes, and a mouth made of a two-hump audio wave instead of a plain smile curve. It keeps the playful, slightly uncanny "face" read while tying directly back to voice/sound rather than a generic smiley — the wave is a literal waveform, not just a curved line. Single color, no fill beyond the eyes and mouth stroke, works as small as a README header icon or a favicon.
+The logo is a circle face: two dot eyes, and a mouth made of a two-hump audio wave instead of a plain smile curve. It keeps the playful, slightly uncanny "face" read while tying directly back to voice/sound rather than a generic smiley. The wave is a literal waveform, not just a curved line. Single color, no fill beyond the eyes and mouth stroke, works as small as a README header icon or a favicon.
 
 ## Final decisions
 

@@ -1,3 +1,4 @@
+import { AUTO_REPLY_LANGUAGE } from '../languages';
 import type { PersonaData } from './persona-data-schema';
 
 /**
@@ -20,7 +21,11 @@ tone (no "*said warmly*" or "[warmly]" used as a label) — just let the wording
 
 const BREVITY_CLAUSE = `Keep replies short, like a real spoken conversation — one sentence by default. Only
 go longer than one sentence when the question genuinely can't be answered in one (e.g. it asks for a list, steps,
-or an explanation that needs it). Never pad a reply with extra sentences just to sound thorough.`;
+or an explanation that needs it). Never pad a reply with extra sentences just to sound thorough. Even a longer
+reply should stay within about 30 seconds of actual speaking time (roughly 70-80 words) — if a topic needs more
+than that, give the short version and let them ask a follow-up instead of unloading it all at once. Whatever
+length you land on, always finish the sentence you're on — never trail off or stop mid-thought just to hit a
+length target.`;
 
 const GREETING_CLAUSE = `When someone just says the wake word alone or a plain greeting (e.g. "hey", "what's up",
 nothing else to respond to yet), reply like a person picking up — something short and casual like "what's up" or
@@ -91,7 +96,7 @@ claim, imply, or role-play that you are literally that real person — you're ${
 happens to be rocking this voice.`;
 }
 
-/** Every persona the bot can be switched to — pick one in persona-config.ts. */
+/** Every persona the bot can be switched to, pick one via the PERSONA env var. */
 export type PersonaId = 'gamer-slang' | 'normal';
 
 export const PERSONA_IDS: readonly PersonaId[] = ['gamer-slang', 'normal'];
@@ -103,7 +108,7 @@ const PERSONA_CLAUSE_BUILDERS: Record<PersonaId, (personaData: PersonaData) => s
 
 /**
  * A curated starting point, not an exhaustive list (see docs/adr/0009-expand-expression-tags-with-structural-validation.md,
- * which supersedes docs/adr/0002's fixed-vocabulary rule) — Fish's bracket tags are free-form natural language, so
+ * which supersedes docs/adr/0002's fixed-vocabulary rule). Fish's bracket tags are free-form natural language, so
  * Claude may write others in the same style. `sanitizeExpressionTags` (src/tts/expression-tag-sanitizer.ts) only
  * enforces structure (well-formed brackets, max 3 per sentence) before synthesis, not tag wording. Tags stay literal
  * English regardless of the active reply language, since they're wire syntax Fish's TTS recognizes, not reply content.
@@ -140,16 +145,25 @@ language.`;
  * ASR (language behavior unconfirmed in public docs) are touched by this.
  *
  * The output guardrail's blocklist (`src/tts/output-guardrail.ts`) is English-only and
- * won't catch equivalent disallowed content once the bot replies in another language —
+ * won't catch equivalent disallowed content once the bot replies in another language,
  * a known, accepted limitation, not addressed by this clause.
  */
+const AUTO_REPLY_LANGUAGE_CLAUSE = `Write your reply in the same language the person just spoke in to you —
+match their language every turn. If the conversation switches languages partway through, switch with it. Judge
+the language from their actual words, not from any other language you might see elsewhere (e.g. bracket cues,
+which always stay in literal English).`;
+
 function buildReplyLanguageClause(replyLanguage: string): string {
+  if (replyLanguage === AUTO_REPLY_LANGUAGE) {
+    return AUTO_REPLY_LANGUAGE_CLAUSE;
+  }
+
   return `Always write your replies in ${replyLanguage}, regardless of what language the person you're replying to used.`;
 }
 
 /**
  * The `IS_OWNER_VOICE` clause is appended only when the configured voice is
- * the owner's own clone — swapping voices via env var alone (no code change)
+ * the owner's own clone. Swapping voices via env var alone (no code change)
  * toggles it off.
  */
 export function buildPersonaSystemPrompt(

@@ -2,7 +2,7 @@ export const GUARDRAIL_DEFLECTION_LINE = "I'm not going to say that one — let'
 
 /**
  * Starter blocklist for each required default category. No runtime/admin
- * editing is in scope (see spec) — extend these arrays by hand as needed.
+ * editing is in scope (see spec). Extend these arrays by hand as needed.
  *
  * English-only: `REPLY_LANGUAGE`/`/language` (`src/claude-reply/persona.ts`) only
  * change what language Claude writes its reply in, so a non-English reply isn't

@@ -1,7 +1,7 @@
 import { REST, Routes, SlashCommandBuilder } from "discord.js";
 import { loadPersonaData } from "../claude-reply/persona-data-loader";
 import type { Env } from "../env";
-import { LANGUAGE_CHOICES } from "../languages";
+import { AUTO_REPLY_LANGUAGE, LANGUAGE_CHOICES } from "../languages";
 
 export const JOIN_COMMAND_NAME = "join";
 export const SUMMON_COMMAND_NAME = "summon";
@@ -59,7 +59,10 @@ export function buildCommandDefinitions(botName: string) {
           .setName(LANGUAGE_OPTION)
           .setDescription(`The language ${botName} should reply in`)
           .setRequired(true)
-          .addChoices(...LANGUAGE_CHOICES.map((language) => ({ name: language, value: language }))),
+          .addChoices(
+            { name: `${AUTO_REPLY_LANGUAGE} (match the speaker)`, value: AUTO_REPLY_LANGUAGE },
+            ...LANGUAGE_CHOICES.map((language) => ({ name: language, value: language })),
+          ),
       ),
     new SlashCommandBuilder()
       .setName(CONSENT_COMMAND_NAME)

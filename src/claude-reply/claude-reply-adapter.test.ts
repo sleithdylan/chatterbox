@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Env } from "../env";
 import { createClaudeReplyAdapter, type ClaudeReplyAdapter } from "./claude-reply-adapter";
-import { EXPRESSION_TAG_EXAMPLES } from "./persona";
+import { EXPRESSION_TAG_EXAMPLES, type PersonaId } from "./persona";
 import type { PersonaData } from "./persona-data-schema";
 import type { ClaudeClient, CreateMessageParams } from "./types";
 
@@ -32,13 +32,20 @@ function makeAdapter(options: {
   client: ClaudeClient;
   isOwnerVoice?: boolean;
   replyLanguage?: string;
+  persona?: PersonaId;
   getReplyLanguage?: () => string;
   personaData?: PersonaData;
 }): ClaudeReplyAdapter {
-  const { client, isOwnerVoice = true, replyLanguage = "English", getReplyLanguage, personaData = TEST_PERSONA_DATA } =
-    options;
+  const {
+    client,
+    isOwnerVoice = true,
+    replyLanguage = "English",
+    persona = "normal",
+    getReplyLanguage,
+    personaData = TEST_PERSONA_DATA,
+  } = options;
   return createClaudeReplyAdapter(
-    { IS_OWNER_VOICE: isOwnerVoice, REPLY_LANGUAGE: replyLanguage } as Env,
+    { IS_OWNER_VOICE: isOwnerVoice, REPLY_LANGUAGE: replyLanguage, PERSONA: persona } as Env,
     client,
     getReplyLanguage,
     personaData,
@@ -76,6 +83,16 @@ describe("createClaudeReplyAdapter", () => {
     expect(params.system).toMatch(/Spanish/);
   });
 
+  it("tells Claude to match the speaker's own language when replyLanguage is Auto", async () => {
+    const client = fakeClaudeClient("hey there");
+    const adapter = makeAdapter({ client, replyLanguage: "Auto" });
+
+    await adapter.reply("alice", "hello Echo");
+
+    const [params] = (client.createMessage as ReturnType<typeof vi.fn>).mock.calls[0] as [CreateMessageParams];
+    expect(params.system).toMatch(/same language the person just spoke/i);
+  });
+
   it("uses a supplied getReplyLanguage override instead of the env default, and re-reads it on every call", async () => {
     const client = fakeClaudeClient(["hey there", "hola"]);
     let language = "English";
@@ -104,7 +121,7 @@ describe("createClaudeReplyAdapter", () => {
 
   it("builds the gamer-slang clause from the loaded persona data's games, friendGroup, and currentGrind", async () => {
     const client = fakeClaudeClient("hey there");
-    const adapter = makeAdapter({ client });
+    const adapter = makeAdapter({ client, persona: "gamer-slang" });
 
     await adapter.reply("alice", "hello Echo");
 
@@ -158,7 +175,7 @@ describe("createClaudeReplyAdapter", () => {
     await adapter.reply("alice", "hello Echo");
 
     const [params] = (client.createMessage as ReturnType<typeof vi.fn>).mock.calls[0] as [CreateMessageParams];
-    expect(params.maxTokens).toBeLessThanOrEqual(150);
+    expect(params.maxTokens).toBeLessThanOrEqual(300);
   });
 
   it("includes prior exchanges from rolling memory on a subsequent call", async () => {

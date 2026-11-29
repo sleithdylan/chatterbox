@@ -2,18 +2,23 @@ import type { Env } from "../env";
 import { loadPersonaData } from "./persona-data-loader";
 import type { PersonaData } from "./persona-data-schema";
 import { buildPersonaSystemPrompt } from "./persona";
-import { ACTIVE_PERSONA } from "./persona-config";
 import type { ClaudeClient, ConversationExchange } from "./types";
 
-/** Keeps replies to roughly 1-2 spoken sentences. */
-const MAX_REPLY_TOKENS = 120;
+/**
+ * Caps reply length as a safety net, not the primary length control. The
+ * persona prompt's BREVITY_CLAUSE is what actually keeps replies to ~1
+ * sentence. Set high enough that a reply running a little past that still
+ * finishes its sentence instead of getting cut off mid-word when Anthropic's
+ * API hits max_tokens.
+ */
+const MAX_REPLY_TOKENS = 300;
 
 /** Rolling window of recent exchanges kept as context, scoped to one voice session. */
 const MEMORY_WINDOW = 6;
 
 export interface ClaudeReplyAdapter {
   reply(speaker: string, content: string): Promise<string>;
-  /** Clears rolling memory — called on `/leave` and `/reset`. */
+  /** Clears rolling memory, called on `/leave` and `/reset`. */
   reset(): void;
 }
 
@@ -32,7 +37,7 @@ export function createClaudeReplyAdapter(
 
   return {
     async reply(speaker: string, content: string): Promise<string> {
-      const systemPrompt = buildPersonaSystemPrompt(env.IS_OWNER_VOICE, getReplyLanguage(), ACTIVE_PERSONA, personaData);
+      const systemPrompt = buildPersonaSystemPrompt(env.IS_OWNER_VOICE, getReplyLanguage(), env.PERSONA, personaData);
       const messages = memory.flatMap((exchange) => [
         { role: "user" as const, content: `${exchange.speaker}: ${exchange.content}` },
         { role: "assistant" as const, content: exchange.reply },

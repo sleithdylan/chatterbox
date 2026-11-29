@@ -59,6 +59,10 @@ function resolveSpeaker(client: Client, userId: string): string {
   return client.users.cache.get(userId)?.username ?? userId;
 }
 
+function isBotUser(client: Client, userId: string): boolean {
+  return client.users.cache.get(userId)?.bot ?? false;
+}
+
 /** Mirrors handleJoin's own `<#channelId>` reply resolution, but as a plain-text label for the transcript file. */
 function resolveChannelLabel(client: Client, channelId: string): string {
   const channel = client.channels.cache.get(channelId);
@@ -85,7 +89,11 @@ async function joinChannel(
 
   const connection = live.getConnection();
   if (connection) {
-    live.conversation.attachReceiver(connection.receiver, (userId) => resolveSpeaker(client, userId));
+    live.conversation.attachReceiver(
+      connection.receiver,
+      (userId) => resolveSpeaker(client, userId),
+      (userId) => isBotUser(client, userId),
+    );
   }
 }
 
@@ -252,7 +260,7 @@ async function handleOwnerSessionCommandInteraction(
 export function createDiscordBot(env: Env): Client {
   const client = new Client({
     intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildVoiceStates],
-    // Cosmetic only — joining voice channels and all other behavior are unaffected.
+    // Cosmetic only. Joining voice channels and all other behavior are unaffected.
     presence: env.APPEAR_OFFLINE ? { status: "invisible" } : undefined,
   });
 
@@ -264,7 +272,7 @@ export function createDiscordBot(env: Env): Client {
     createPlayer: () => new AudioPlayer(),
     joinVoiceChannel: (options) => {
       // selfDeaf defaults to true in @discordjs/voice, which silently drops all
-      // incoming voice audio — the bot can speak but never receives anything to
+      // incoming voice audio. The bot can speak but never receives anything to
       // transcribe, so the wake word can never fire.
       const connection = joinVoiceChannel({ ...options, selfDeaf: false });
       currentConnection = connection;
@@ -273,7 +281,25 @@ export function createDiscordBot(env: Env): Client {
   });
   const ttsAdapter = createFishTtsAdapter(env);
 
-  // Loaded once at startup and kept in sync on every grant/revoke — speech-capture
+  /**
+   * Fish Audio TTS is itself what's broken when credits run out, so the warning can't be
+   * spoken. It's DMed to the owner instead. Throttled so a burst of queued triggers that
+   * all hit the same 402 doesn't flood the owner's DMs with duplicates.
+   */
+  const INSUFFICIENT_CREDITS_NOTICE_COOLDOWN_MS = 5 * 60 * 1000;
+  let lastInsufficientCreditsNoticeAt = 0;
+  const notifyInsufficientCredits = (): void => {
+    const now = Date.now();
+    if (now - lastInsufficientCreditsNoticeAt < INSUFFICIENT_CREDITS_NOTICE_COOLDOWN_MS) return;
+    lastInsufficientCreditsNoticeAt = now;
+
+    void client.users
+      .fetch(env.OWNER_DISCORD_USER_ID)
+      .then((owner) => owner.send("⚠️ Fish Audio is out of API credit — I can't speak until it's topped up."))
+      .catch((error: unknown) => log.error({ error }, "Failed to DM owner about insufficient Fish Audio credit"));
+  };
+
+  // Loaded once at startup and kept in sync on every grant/revoke; speech-capture
   // checks consent via this in-memory record, never by re-reading the file.
   let consentRecord: ConsentRecord = loadConsentRecord();
   const getConsentRecord = (): ConsentRecord => consentRecord;
@@ -282,15 +308,19 @@ export function createDiscordBot(env: Env): Client {
     saveConsentRecord(consentRecord);
   };
 
-  // Best-effort background sweep — not latency-sensitive, so a plain
+  // Best-effort background sweep, not latency-sensitive, so a plain
   // setInterval is fine. Runs once now and then on a recurring interval for
   // the lifetime of the process.
   sweepExpiredTranscripts(env.TRANSCRIPT_RETENTION_DAYS);
   setInterval(() => sweepExpiredTranscripts(env.TRANSCRIPT_RETENTION_DAYS), 24 * 60 * 60 * 1000);
 
   const live: LiveVoiceWiring = {
-    conversation: createVoiceConversation(env, voiceController, ttsAdapter, (userId) =>
-      hasConsented(userId, consentRecord),
+    conversation: createVoiceConversation(
+      env,
+      voiceController,
+      ttsAdapter,
+      (userId) => hasConsented(userId, consentRecord),
+      notifyInsufficientCredits,
     ),
     getConnection: () => currentConnection,
   };
@@ -327,8 +357,8 @@ export function createDiscordBot(env: Env): Client {
         return;
       }
 
-      // Unlike every other command, /consent is usable by anyone, not just the owner —
-      // it bypasses the blanket isOwner gate below rather than changing it.
+      // Unlike every other command, /consent is usable by anyone, not just the owner.
+      // It bypasses the blanket isOwner gate below rather than changing it.
       if (interaction.commandName === CONSENT_COMMAND_NAME) {
         await handleConsentInteraction(interaction, getConsentRecord, setConsentRecord);
         return;

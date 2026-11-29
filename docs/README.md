@@ -1,4 +1,4 @@
-# Extra Documentation
+# Extra documentation
 
 Guides for this Hono API starter.
 

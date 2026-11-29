@@ -1,5 +1,5 @@
 /**
- * Enforces structure, not wording — Fish's bracket tags are free-form natural language (see
+ * Enforces structure, not wording. Fish's bracket tags are free-form natural language (see
  * docs/adr/0009-expand-expression-tags-with-structural-validation.md), so there's no fixed list to check
  * Claude's tags against. This only strips what would actually read wrong to Fish's TTS: more than 3 bracket
  * cues in one sentence, a cue long enough to stop reading as a cue, and any stray unmatched `[`/`]`.
@@ -24,7 +24,7 @@ function sanitizeSentence(sentence: string): string {
     return `${KEPT_TAG_START}${inner}${KEPT_TAG_END}`;
   });
 
-  // Anything left is an unmatched bracket — drop the character, not the text around it.
+  // Anything left is an unmatched bracket. Drop the character, not the text around it.
   return withExcessTagsMarked
     .replace(/[[\]]/g, "")
     .replace(new RegExp(KEPT_TAG_START, "g"), "[")

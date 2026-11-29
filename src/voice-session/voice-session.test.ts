@@ -314,7 +314,7 @@ describe("VoiceSession attention window", () => {
     expect(intent).toEqual({ type: "interrupt-stop" });
   });
 
-  it("ignores wake-word-less speech from a different speaker, even within the triggering speaker's attention window", () => {
+  it("responds to a different speaker's wake-word-less speech within the attention window — anyone can be heard once the bot is awake", () => {
     let now = 0;
     const session = new VoiceSession(adapters, { ...WAKE_WORD_DEPS, now: () => now, attentionWindowMs: 1000 });
 
@@ -322,21 +322,54 @@ describe("VoiceSession attention window", () => {
     now += 500;
     const intent = session.handleTranscript({ speaker: "bob", text: "background chatter", isBotSpeaking: false });
 
-    expect(intent).toEqual({ type: "ignore" });
+    expect(intent).toEqual({ type: "speak-reply", speaker: "bob", content: "background chatter" });
   });
 
-  it("lets a different speaker take over the attention window with their own wake-word trigger", () => {
+  it("lets any speaker refresh the attention window, not just whoever triggered it", () => {
     let now = 0;
     const session = new VoiceSession(adapters, { ...WAKE_WORD_DEPS, now: () => now, attentionWindowMs: 1000 });
 
     session.handleTranscript({ speaker: "alice", text: "Hey Jaydee what's up", isBotSpeaking: false });
-    now += 500;
-    session.handleTranscript({ speaker: "bob", text: "Hey Jaydee my turn", isBotSpeaking: false });
-    now += 500;
+    now += 900;
+    session.handleTranscript({ speaker: "bob", text: "my turn", isBotSpeaking: false });
+    now += 900;
     const aliceIntent = session.handleTranscript({ speaker: "alice", text: "still there?", isBotSpeaking: false });
-    const bobIntent = session.handleTranscript({ speaker: "bob", text: "anyway", isBotSpeaking: false });
 
-    expect(aliceIntent).toEqual({ type: "ignore" });
-    expect(bobIntent).toEqual({ type: "speak-reply", speaker: "bob", content: "anyway" });
+    expect(aliceIntent).toEqual({ type: "speak-reply", speaker: "alice", content: "still there?" });
+  });
+});
+
+describe("VoiceSession 'stop <wake word>' in either order", () => {
+  it("interrupts on 'stop <wake word>' even with no prior trigger at all", () => {
+    const session = new VoiceSession(adapters, { ...WAKE_WORD_DEPS, random: () => 0 });
+
+    const intent = session.handleTranscript({ speaker: "bob", text: "stop jaydee", isBotSpeaking: true });
+
+    expect(intent).toEqual({ type: "interrupt-stop" });
+  });
+
+  it("interrupts on '<wake word> stop' with no 'hey' needed", () => {
+    const session = new VoiceSession(adapters, { ...WAKE_WORD_DEPS, random: () => 0.5 });
+
+    const intent = session.handleTranscript({ speaker: "bob", text: "jaydee stop", isBotSpeaking: true });
+
+    expect(intent).toEqual({ type: "interrupt-sass" });
+  });
+
+  it("interrupts on 'stop <wake-word alias>' from any speaker, not just the one who triggered the window", () => {
+    const session = new VoiceSession(adapters, { ...WAKE_WORD_DEPS, random: () => 0 });
+
+    session.handleTranscript({ speaker: "alice", text: "Hey Jaydee tell me a long story", isBotSpeaking: false });
+    const intent = session.handleTranscript({ speaker: "carol", text: "stop jay", isBotSpeaking: true });
+
+    expect(intent).toEqual({ type: "interrupt-stop" });
+  });
+
+  it("does not treat an unrelated 'stop' with no wake word nearby as an interrupt phrase before any trigger", () => {
+    const session = new VoiceSession(adapters, { ...WAKE_WORD_DEPS, random: () => 0 });
+
+    const intent = session.handleTranscript({ speaker: "bob", text: "stop doing that", isBotSpeaking: true });
+
+    expect(intent).toEqual({ type: "ignore" });
   });
 });

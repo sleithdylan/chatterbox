@@ -6,12 +6,12 @@ const SCAN_WINDOW = 4;
 
 /**
  * Generic greetings that, when `WAKE_ON_GREETING` is enabled, wake the bot on
- * their own — no bot name/"Hey" needed at all. This exists because ASR
+ * their own, with no bot name/"Hey" needed at all. This exists because ASR
  * sometimes mangles the bot's name itself into something unrecognizable (e.g.
  * "Hey <name>, hello" coming back as just "hello"), so requiring any variant
  * of the name to survive transcription misses those turns entirely.
  * Best-effort coverage of English and other languages' single-word
- * greetings — not exhaustive.
+ * greetings, not exhaustive.
  */
 const GREETING_WAKE_WORDS = [
   "hi",
@@ -80,7 +80,7 @@ function extractContent(transcript: string, matchEnd: number): string {
 }
 
 /**
- * Matches "<lead word> <wake word>" near the start of a transcript — the lead
+ * Matches "<lead word> <wake word>" near the start of a transcript. The lead
  * word ("Hey" or "Hello") and the wake word must be adjacent tokens
  * (punctuation/pauses between them are tolerated since they aren't tokens,
  * but an intervening filler word is not, since it becomes its own token).
@@ -93,7 +93,7 @@ function extractContent(transcript: string, matchEnd: number): string {
  * can't appear as a single entry in `wakeWordAliases`.
  *
  * The bare wake word (exact spelling, first word, no lead word needed) also
- * works on its own, as a fallback — it never widens to the fuzzy aliases.
+ * works on its own, as a fallback. It never widens to the fuzzy aliases.
  */
 export interface MatchWakeWordOptions {
   /** The bot's name (or whatever word it should wake on). Matched case-insensitively. */
@@ -101,7 +101,7 @@ export interface MatchWakeWordOptions {
   /**
    * Extra single-token mishearings of `wakeWord` to also match after a lead
    * word (e.g. ASR mishearings you've observed for your bot's name). Tune
-   * this to your own `wakeWord` — defaults to none.
+   * this to your own `wakeWord`; defaults to none.
    */
   wakeWordAliases?: string[];
   /**
@@ -112,7 +112,7 @@ export interface MatchWakeWordOptions {
   /**
    * When true, also wakes on a bare generic greeting (see
    * `GREETING_WAKE_WORDS`/`GREETING_WAKE_PHRASES`) with no wake word/"Hey"
-   * needed — set from the `WAKE_ON_GREETING` env var. Checked only as a
+   * needed. Set from the `WAKE_ON_GREETING` env var. Checked only as a
    * fallback, after the name-based matches below.
    */
   greetingWakeEnabled?: boolean;

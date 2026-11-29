@@ -14,7 +14,7 @@ const SPEAKER_LINE_PATTERN = /^\[\d{2}:\d{2}:\d{2}\] (.+?): /;
  * matches `speakerLabel` exactly, leaving every other line (other
  * participants, the bot's own `<botName> (Bot)` lines, and session
  * start/end markers, which carry no speaker prefix at all) byte-for-byte
- * unchanged. Pure — no file I/O.
+ * unchanged. Pure, no file I/O.
  */
 export function scrubSpeakerLines(transcriptText: string, speakerLabel: string): string {
   return transcriptText
@@ -37,7 +37,7 @@ export function scrubSpeakerFromAllTranscripts(speakerLabel: string): void {
   try {
     filenames = readdirSync(LOGS_DIR);
   } catch {
-    // No logs/ directory yet — nothing to scrub.
+    // No logs/ directory yet, nothing to scrub.
     return;
   }
 

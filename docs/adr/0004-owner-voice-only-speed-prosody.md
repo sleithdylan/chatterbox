@@ -21,33 +21,33 @@ since only a speed change was requested.
 ## Decision
 
 Send `prosody: { speed: OWNER_VOICE_SPEED }` on every TTS call, but only
-when `IS_OWNER_VOICE` is true — gated the same way `NO_IMPERSONATION_CLAUSE`
+when `IS_OWNER_VOICE` is true, gated the same way `NO_IMPERSONATION_CLAUSE`
 already is in `persona.ts`. Any other configured voice gets no `prosody`
 field at all, i.e. Fish's own default speed (1.0).
 
 `OWNER_VOICE_SPEED` is a new env var (default `1.15`, Zod-validated against
-Fish's own 0.5-2.0 range in `src/env.ts`), not a hardcoded constant — unlike
+Fish's own 0.5-2.0 range in `src/env.ts`), not a hardcoded constant. Unlike
 the expression-tag vocabulary, this is a value the owner will likely want
 to retune by ear, so it follows `ATTENTION_WINDOW_SECONDS`'s pattern of a
 tunable env var instead of a hand-edited code constant.
 
-## Considered Options
+## Considered options
 
 - **Apply the speed multiplier to every voice, not just the owner's**:
-  rejected — explicitly asked to be scoped to the owner's own cloned voice
+  rejected. Explicitly asked to be scoped to the owner's own cloned voice
   only; a different configured voice has no reason to inherit a speed
   tuned for this one.
-- **Also activate `volume`**: deferred, not rejected — only a speed change
+- **Also activate `volume`**: deferred, not rejected. Only a speed change
   was asked for, and Fish doesn't document a valid range for `volume`, so
   there's nothing to validate against yet if it's added later.
 - **Hardcoding the multiplier in `fish-tts-adapter.ts`** (same pattern as
-  the expression-tag vocabulary): rejected — expression tags are a fixed,
+  the expression-tag vocabulary): rejected. Expression tags are a fixed,
   rarely-changed vocabulary; a speed multiplier is exactly the kind of
   value that benefits from by-ear retuning without a redeploy.
 
 ## Consequences
 
-- `fish-tts-adapter.ts` now sends a `prosody` field conditionally — this
+- `fish-tts-adapter.ts` now sends a `prosody` field conditionally. This
   narrows but doesn't close ADR-0002's "no `speed`/`volume` field exists"
   consequence note, which described the state before this ADR. That note
   now only holds for non-owner voices.

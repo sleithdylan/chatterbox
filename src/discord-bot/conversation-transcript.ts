@@ -13,7 +13,7 @@ export type AppendLine = (filePath: string, line: string) => void;
 export interface ConversationTranscriptDeps {
   /** Resolved channel label (e.g. "#general") for the session-start marker; the raw channel ID if resolution failed. */
   channelLabel: string;
-  /** The bot's name, used for its label in the transcript (e.g. "Echo (Bot)") — see `persona-data.ts`'s `botName`. */
+  /** The bot's name, used for its label in the transcript (e.g. "Echo (Bot)"). See `persona-data.ts`'s `botName`. */
   botName: string;
   /** Current time, for timestamps and the generated filename. Defaults to `Date.now`. */
   now?: ClockSource;
@@ -50,7 +50,7 @@ function defaultAppend(filePath: string, line: string): void {
 
 /**
  * One voice session's plain-text transcript file. Independent of the Pino
- * logger (see ADR-0006) — a write failure here is reported via `logger`,
+ * logger (see ADR-0006). A write failure here is reported via `logger`,
  * never thrown back to a caller in the live voice chain.
  */
 export function startConversationTranscript(deps: ConversationTranscriptDeps): ConversationTranscript {

@@ -6,7 +6,7 @@ import type { SttAdapter, SttStream, SttTranscript } from './types';
 const FISH_STT_REALTIME_URL = 'wss://api.fish.audio/v1/asr/realtime';
 const FISH_STT_MODEL = 'transcribe-stream-1';
 
-/** Discord's decoded PCM is 48kHz mono — a rate Fish Audio's realtime ASR accepts as-is. */
+/** Discord's decoded PCM is 48kHz mono, a rate Fish Audio's realtime ASR accepts as-is. */
 const PCM_SAMPLE_RATE = 48_000;
 
 export interface MinimalSocket {
@@ -48,7 +48,7 @@ function buildAudioMessage(chunk: Buffer): Uint8Array {
   return encode({ type: 'audio', data: chunk });
 }
 
-/** Fish's realtime ASR prefixes committed text with diarization tags like `<|speaker:0|>` — strip them before wake-word matching ever sees the text. */
+/** Fish's realtime ASR prefixes committed text with diarization tags like `<|speaker:0|>`. Strip them before wake-word matching ever sees the text. */
 function stripSpeakerTags(text: string): string {
   return text.replace(/<\|[^|]*\|>/g, '').trim();
 }
@@ -57,7 +57,7 @@ function stripSpeakerTags(text: string): string {
  * Fish Audio's dedicated realtime ASR WebSocket (`transcribe-stream-1`). One
  * stream per actively-speaking Discord user, matching ticket 06. The wire
  * format is MessagePack binary frames, not JSON/text. Audio must not be sent
- * until `session_started` comes back — anything sent earlier is buffered.
+ * until `session_started` comes back; anything sent earlier is buffered.
  */
 export function createFishSttAdapter(
   env: Env,
