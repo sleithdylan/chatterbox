@@ -23,12 +23,11 @@ export class FishInsufficientCreditsError extends Error {
  * default, deliberately not applied to any other configured voice.
  *
  * `latency: "normal"` trades a bit of time-to-first-byte for audio quality.
- * See ADR-0005, which flagged this as the thing to revisit if the faster
- * `"balanced"` mode ever sounded worse than it reads, which is exactly what
- * happened. `TTS_STREAM_PLAYBACK` (default false) controls whether the
- * response is handed to the caller as a live stream (lower latency, started
- * as an experiment) or fully buffered first (the proven-good quality,
- * default until the streaming path's audio quality is confirmed fine).
+ * See ADR-0005: the faster `"balanced"` mode is the one to switch back to if
+ * this tradeoff ever needs revisiting. `TTS_STREAM_PLAYBACK` (default false)
+ * controls whether the response is handed to the caller as a live stream
+ * (lower latency) or fully buffered first (the default, favoring audio
+ * quality).
  *
  * `model: "s2.1-pro"`, `format: "wav"`, and `sample_rate: 44100` are sent
  * explicitly. See ADR-0008. Without them, Fish's undocumented HTTP default

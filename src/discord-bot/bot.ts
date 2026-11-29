@@ -282,9 +282,9 @@ export function createDiscordBot(env: Env): Client {
   const ttsAdapter = createFishTtsAdapter(env);
 
   /**
-   * Fish Audio TTS is itself what's broken when credits run out, so the warning can't be
-   * spoken. It's DMed to the owner instead. Throttled so a burst of queued triggers that
-   * all hit the same 402 doesn't flood the owner's DMs with duplicates.
+   * Fish Audio TTS is itself unavailable when credits run out, so the warning can't be
+   * spoken through it. It's DMed to the owner instead. Throttled so a burst of queued
+   * triggers that all hit the same 402 doesn't flood the owner's DMs with duplicates.
    */
   const INSUFFICIENT_CREDITS_NOTICE_COOLDOWN_MS = 5 * 60 * 1000;
   let lastInsufficientCreditsNoticeAt = 0;

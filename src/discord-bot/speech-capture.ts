@@ -62,9 +62,11 @@ export function wireSpeechCapture(deps: SpeechCaptureDeps): () => void {
       frameSize: 960,
     });
     const sttStream = deps.stt.openStream(speaker, (transcript) => {
-      // TEMPORARY DIAGNOSTIC LOGGING: remove once wake-word matching against
-      // live Fish ASR output is confirmed working again.
-      log.debug(`transcript from ${speaker}: ${JSON.stringify(transcript.text)}`);
+      // Diagnostic logging for wake-word matching against live Fish ASR output. Logs
+      // only the text's length, not its content — debug-level output isn't covered
+      // by TRANSCRIPT_RETENTION_DAYS or /consent forget, so the transcript itself
+      // must never land here.
+      log.debug(`transcript from ${speaker} (${transcript.text.length} chars)`);
       if (transcript.text.trim().length > 0) {
         deps.onTranscript(speaker, transcript.text);
       }
