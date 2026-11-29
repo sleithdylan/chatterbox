@@ -146,7 +146,7 @@ language.`;
  *
  * The output guardrail's blocklist (`src/tts/output-guardrail.ts`) is English-only and
  * won't catch equivalent disallowed content once the bot replies in another language.
- * Out of scope for this clause.
+ * This clause does not change that.
  */
 const AUTO_REPLY_LANGUAGE_CLAUSE = `Write your reply in the same language the person just spoke in to you —
 match their language every turn. If the conversation switches languages partway through, switch with it. Judge
