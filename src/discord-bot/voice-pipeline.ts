@@ -79,8 +79,10 @@ export async function handleTranscriptEvent(event: TranscriptEvent, deps: VoiceP
   if (deps.isPaused()) return;
   const intent = deps.session.handleTranscript(event);
   // TEMPORARY DIAGNOSTIC LOGGING: remove once wake-word matching against live
-  // Fish ASR output is confirmed working again.
-  log.debug(`transcript from ${event.speaker} ${JSON.stringify(event.text)} -> intent ${intent.type}`);
+  // Fish ASR output is confirmed working again. Logs only the text's length, not
+  // its content — debug-level output isn't covered by TRANSCRIPT_RETENTION_DAYS
+  // or /consent forget, so the transcript itself must never land here.
+  log.debug(`transcript from ${event.speaker} (${event.text.length} chars) -> intent ${intent.type}`);
   await fulfillIntent(intent, deps);
 }
 

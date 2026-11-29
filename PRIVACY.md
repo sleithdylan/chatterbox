@@ -72,3 +72,9 @@ lines.
   the self-hoster's own infrastructure.
 - Deletion/retention here is scoped per Discord user ID globally, not per
   server or channel.
+- Setting `LOG_LEVEL=debug` turns on diagnostic console logging (speaker
+  name, transcript length, and matched intent) that isn't written to
+  `logs/`, so it's outside `TRANSCRIPT_RETENTION_DAYS` and `/consent
+  forget`'s reach. It doesn't include the transcript text itself. If your
+  hosting platform captures and retains console output, treat that as a
+  separate retention surface you're responsible for.
