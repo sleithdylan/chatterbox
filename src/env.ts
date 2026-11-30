@@ -78,6 +78,8 @@ const envSchema = z.object({
   APPEAR_OFFLINE: booleanString.default(false),
   /** Also wakes the bot on a bare generic greeting ("hey", "hi", "sup", "what's up", ...) with no wake word needed. See `GREETING_WAKE_WORDS` in src/voice-session/wake-word.ts. Default off, since it widens false-positive risk. */
   WAKE_ON_GREETING: booleanString.default(false),
+  /** Rolling conversation memory (see GLOSSARY.md). When false, each reply is generated with no prior exchanges as context, and none are recorded. Default true preserves existing behavior. */
+  CONVERSATION_MEMORY_ENABLED: booleanString.default(true),
   /** How many days a transcript file under logs/ is kept before the retention sweep deletes it. See transcript-retention.ts. */
   TRANSCRIPT_RETENTION_DAYS: z.coerce.number().int().positive().default(30),
 });

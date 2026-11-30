@@ -35,6 +35,7 @@ function makeAdapter(options: {
   persona?: PersonaId;
   getReplyLanguage?: () => string;
   personaData?: PersonaData;
+  memoryEnabled?: boolean;
 }): ClaudeReplyAdapter {
   const {
     client,
@@ -43,9 +44,15 @@ function makeAdapter(options: {
     persona = "normal",
     getReplyLanguage,
     personaData = TEST_PERSONA_DATA,
+    memoryEnabled = true,
   } = options;
   return createClaudeReplyAdapter(
-    { IS_OWNER_VOICE: isOwnerVoice, REPLY_LANGUAGE: replyLanguage, PERSONA: persona } as Env,
+    {
+      IS_OWNER_VOICE: isOwnerVoice,
+      REPLY_LANGUAGE: replyLanguage,
+      PERSONA: persona,
+      CONVERSATION_MEMORY_ENABLED: memoryEnabled,
+    } as Env,
     client,
     getReplyLanguage,
     personaData,
@@ -193,6 +200,19 @@ describe("createClaudeReplyAdapter", () => {
       { role: "assistant", content: "nice to meet you" },
       { role: "user", content: "bob: what did alice say" },
     ]);
+  });
+
+  it("does not carry prior exchanges into the next call when CONVERSATION_MEMORY_ENABLED is false", async () => {
+    const client = fakeClaudeClient(["nice to meet you", "sure thing"]);
+    const adapter = makeAdapter({ client, memoryEnabled: false });
+
+    await adapter.reply("alice", "hello Echo");
+    await adapter.reply("bob", "what did alice say");
+
+    const [, secondParams] = (client.createMessage as ReturnType<typeof vi.fn>).mock.calls.map(
+      (call) => call[0] as CreateMessageParams,
+    );
+    expect(secondParams.messages).toEqual([{ role: "user", content: "bob: what did alice say" }]);
   });
 
   it("clears rolling memory on reset", async () => {
