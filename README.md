@@ -154,22 +154,9 @@ on the container: `docker compose ps` / `docker compose logs -f`.
 [![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/7QI9pO?referralCode=vhr7Kx&utm_medium=integration&utm_source=template&utm_campaign=generic)
 
 Clicking the badge above deploys Chatterbox on [Railway](https://railway.com/)
-from a prebuilt template.
-
-**The template's `PERSONA_DATA_JSON` variable comes prefilled with the
-placeholder persona from `src/claude-reply/persona-data.example.ts` (bot name
-"Echo"), so the deploy succeeds without any edits — but it's a placeholder,
-not your bot.** Before (or right after) deploying, open the service's
-Variables tab and replace `PERSONA_DATA_JSON` with a JSON object describing
-your own bot: same shape as `src/claude-reply/persona-data.example.ts` (see
-`src/claude-reply/persona-data-schema.ts` for the exact fields), then redeploy.
-
-This variable only matters for a build that starts from a plain `git clone`
-of this repo, such as this template or any other git-based CI — a local
-`docker compose` build instead reads `src/claude-reply/persona-data.ts`
-directly (gitignored, copied by hand from the example) and ignores
-`PERSONA_DATA_JSON` entirely as long as that file is present. Without either
-the file or this variable, the build fails.
+from a prebuilt template. See [`docs/RAILWAY.md`](./docs/RAILWAY.md) for the
+full walkthrough: which env vars to set, setting your own persona via
+`PERSONA_DATA_JSON`, and attaching a volume for persisted consent data.
 
 ## Commands
 
@@ -188,6 +175,7 @@ the file or this variable, the build fails.
 - [Project structure](./docs/PROJECT_STRUCTURE.md)
 - [API](./docs/API.md)
 - [Configuration](./docs/CONFIGURATION.md)
+- [Deploying on Railway](./docs/RAILWAY.md)
 - [Testing](./docs/TESTING.md)
 - [Glossary](./GLOSSARY.md)
 - [Privacy template](./PRIVACY.md)
