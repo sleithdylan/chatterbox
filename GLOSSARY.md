@@ -9,7 +9,13 @@ There's no fixed default.
 
 The bot's persona: a distinct character the bot plays, not its owner speaking
 through the bot, named by `persona-data.ts`'s `botName` field (there's no
-built-in default, every installation names its own). The persona always
+built-in default, every installation names its own). `persona-data.ts` is
+gitignored, so any build starting from a plain git checkout (Railway, other
+CI) won't have it on disk; `scripts/generate-persona-data.mjs` writes it from
+the `PERSONA_DATA_JSON` env var in that case, failing the build if neither is
+present. The file always wins when both exist — the env var is purely a
+build-time fallback for checkouts that can't carry the gitignored file, not a
+second persona format to keep in sync. The persona always
 speaks in first person as itself and never narrates in third person. It was
 created by `creatorName` (also from `persona-data.ts`). Its system prompt
 says so unconditionally, and instructs it to name that creator if asked who
@@ -96,7 +102,7 @@ roll (`VoiceSessionDeps.random`):
   paused (no regeneration, no restart).
 
 A wake-word utterance (or, within the attention window, a bare one) that
-says "stop"/"quiet" while the bot is *not*
+says "stop"/"quiet" while the bot is _not_
 currently speaking is not an interrupt. It's an ordinary trigger.
 
 ## language switch phrase
