@@ -83,26 +83,26 @@ and respond to its wake word.
 
 ## Environment variables
 
-| Variable                   | Description                                                                                                               |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `NODE_ENV`                 | Runtime environment (`development`, `production`, ...)                                                                    |
-| `LOG_LEVEL`                | Overrides the `NODE_ENV`-based default (debug in development, info otherwise). One of: debug, info, warn, error           |
-| `PORT`                     | Port the HTTP server listens on                                                                                           |
-| `APP_NAME`                 | Name reported by the HTTP server                                                                                          |
-| `DISCORD_BOT_TOKEN`        | Discord bot token from the Discord Developer Portal                                                                       |
-| `DISCORD_CLIENT_ID`        | Discord application (client) ID                                                                                           |
-| `DISCORD_GUILDS`           | JSON array of the Discord guilds (servers) the bot operates in: `[{"name": "...", "guildId": "..."}]`                     |
-| `OWNER_DISCORD_USER_ID`    | Discord user ID of the bot's owner                                                                                        |
-| `ANTHROPIC_API_KEY`        | Anthropic API key for Claude                                                                                              |
-| `PERSONA`                  | Which persona the bot replies in character as: `gamer-slang` or `normal`. Default `normal`. Restart the bot for a change to take effect |
-| `FISH_API_KEY`             | Fish Audio API key for voice synthesis                                                                                    |
-| `FISH_VOICE_ID`            | Fish Audio voice ID to clone. `IS_OWNER_VOICE` is derived from this                                                       |
-| `OWNER_VOICE_SPEED`        | Fish TTS `prosody.speed` multiplier (0.5-2.0), sent only when `IS_OWNER_VOICE` is true. Default `1`                      |
-| `REPLY_LANGUAGE`           | Default reply-language mode. `Auto` (default) matches the speaker's own language per turn; changeable at runtime via `/language` |
-| `ATTENTION_WINDOW_SECONDS` | How long (seconds) after a wake-word trigger the bot keeps responding without needing the wake word again                 |
-| `TTS_STREAM_PLAYBACK`      | Stream TTS playback live instead of fully buffering first (true/false)                                                    |
-| `APPEAR_OFFLINE`           | Make the bot appear offline/invisible in Discord while still joining voice channels and working normally (true/false)     |
-| `WAKE_ON_GREETING`         | Also wake the bot on a bare generic greeting ("hey", "hi", "sup", "what's up", ...) with no wake word needed (true/false) |
+| Variable                    | Description                                                                                                                                    |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `NODE_ENV`                  | Runtime environment (`development`, `production`, ...)                                                                                         |
+| `LOG_LEVEL`                 | Overrides the `NODE_ENV`-based default (debug in development, info otherwise). One of: debug, info, warn, error                                |
+| `PORT`                      | Port the HTTP server listens on                                                                                                                |
+| `APP_NAME`                  | Name reported by the HTTP server                                                                                                               |
+| `DISCORD_BOT_TOKEN`         | Discord bot token from the Discord Developer Portal                                                                                            |
+| `DISCORD_CLIENT_ID`         | Discord application (client) ID                                                                                                                |
+| `DISCORD_GUILDS`            | JSON array of the Discord guilds (servers) the bot operates in: `[{"name": "...", "guildId": "..."}]`                                          |
+| `OWNER_DISCORD_USER_ID`     | Discord user ID of the bot's owner                                                                                                             |
+| `ANTHROPIC_API_KEY`         | Anthropic API key for Claude                                                                                                                   |
+| `PERSONA`                   | Which persona the bot replies in character as: `gamer-slang` or `normal`. Default `normal`. Restart the bot for a change to take effect        |
+| `FISH_API_KEY`              | Fish Audio API key for voice synthesis                                                                                                         |
+| `FISH_VOICE_ID`             | Fish Audio voice ID to clone. `IS_OWNER_VOICE` is derived from this                                                                            |
+| `OWNER_VOICE_SPEED`         | Fish TTS `prosody.speed` multiplier (0.5-2.0), sent only when `IS_OWNER_VOICE` is true. Default `1`                                            |
+| `REPLY_LANGUAGE`            | Default reply-language mode. `Auto` (default) matches the speaker's own language per turn; changeable at runtime via `/language`               |
+| `ATTENTION_WINDOW_SECONDS`  | How long (seconds) after a wake-word trigger the bot keeps responding without needing the wake word again                                      |
+| `TTS_STREAM_PLAYBACK`       | Stream TTS playback live instead of fully buffering first (true/false)                                                                         |
+| `APPEAR_OFFLINE`            | Make the bot appear offline/invisible in Discord while still joining voice channels and working normally (true/false)                          |
+| `WAKE_ON_GREETING`          | Also wake the bot on a bare generic greeting ("hey", "hi", "sup", "what's up", ...) with no wake word needed (true/false)                      |
 | `TRANSCRIPT_RETENTION_DAYS` | How many days a transcript file under `logs/` is kept before the retention sweep deletes it. See `docs/CONFIGURATION.md` and `/consent forget` |
 
 See `docs/CONFIGURATION.md` for more on how these are validated and used.
@@ -151,27 +151,25 @@ on the container: `docker compose ps` / `docker compose logs -f`.
 
 ### Deploy on Railway
 
-[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/template/<TEMPLATE_CODE>)
+[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/7QI9pO?referralCode=vhr7Kx&utm_medium=integration&utm_source=template&utm_campaign=generic)
 
 Clicking the badge above deploys Chatterbox on [Railway](https://railway.com/)
-from a prebuilt template, once one exists. Railway has no mechanism for
-minting a template from repo files alone, so `<TEMPLATE_CODE>` above is a
-placeholder until the maintainer publishes one by hand (see
-`scripts/railway-wizard.mjs`).
+from a prebuilt template.
 
-Deploying this way (or any other build that starts from a plain `git clone`
-of this repo) means `src/claude-reply/persona-data.ts` won't be on disk. It's
-gitignored. Set a `PERSONA_DATA_JSON` service variable to a JSON object with
-the same shape as `src/claude-reply/persona-data.example.ts` (see
-`src/claude-reply/persona-data-schema.ts` for the exact fields), and
-`pnpm build` writes `persona-data.ts` from it before compiling. Without
-either the file or this variable, the build fails.
+**The template's `PERSONA_DATA_JSON` variable comes prefilled with the
+placeholder persona from `src/claude-reply/persona-data.example.ts` (bot name
+"Echo"), so the deploy succeeds without any edits — but it's a placeholder,
+not your bot.** Before (or right after) deploying, open the service's
+Variables tab and replace `PERSONA_DATA_JSON` with a JSON object describing
+your own bot: same shape as `src/claude-reply/persona-data.example.ts` (see
+`src/claude-reply/persona-data-schema.ts` for the exact fields), then redeploy.
 
-### Other platforms
-
-[Cloudways](https://www.cloudways.com/)' Managed AI Agents product
-currently has no mechanism for deploying an arbitrary GitHub repo, so no
-Cloudways deploy button is offered here.
+This variable only matters for a build that starts from a plain `git clone`
+of this repo, such as this template or any other git-based CI — a local
+`docker compose` build instead reads `src/claude-reply/persona-data.ts`
+directly (gitignored, copied by hand from the example) and ignores
+`PERSONA_DATA_JSON` entirely as long as that file is present. Without either
+the file or this variable, the build fails.
 
 ## Commands
 

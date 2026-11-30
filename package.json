@@ -2,7 +2,7 @@
   "name": "chatterbox",
   "scripts": {
     "dev": "tsx watch src/index.ts",
-    "build": "node scripts/generate-persona-data.mjs && tsc",
+    "build": "node scripts/generate-persona-data.mjs && tsc && node scripts/fix-dist-extensions.mjs",
     "start": "node dist/index.js",
     "format": "prettier --ignore-path .gitignore --write .",
     "lint": "eslint .",
