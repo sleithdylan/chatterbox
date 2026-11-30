@@ -136,10 +136,22 @@ trigger/interrupt/queueing logic is testable without any live connection.
 
 The lifecycle scope of one connection to a voice channel: from `/join` (or a
 startup auto-join) to `/leave`. Rolling conversation memory is scoped to one
-voice session. It's passed as context on each LLM call, and cleared both on
-`/leave` and on `/reset`. Not persisted across restarts. Distinct from
-`VoiceSession`, the orchestrator class: a voice session is the time window;
-`VoiceSession` is the object that lives for that window.
+voice session; see that entry for how it's populated and cleared. Distinct
+from `VoiceSession`, the orchestrator class: a voice session is the time
+window; `VoiceSession` is the object that lives for that window.
+
+## rolling conversation memory
+
+The window of recent exchanges (`speaker`, `content`, `reply`; capped at
+`MEMORY_WINDOW`, currently 6) that `createClaudeReplyAdapter`
+(`src/claude-reply/claude-reply-adapter.ts`) passes as context on every
+Claude call, so the bot's replies can refer back to what was just said.
+Scoped to one voice session: cleared both on `/leave` and on `/reset`, never
+persisted across restarts, and lives only in process memory. Controlled by
+`CONVERSATION_MEMORY_ENABLED` (default `true`); when `false`, each reply is
+generated from the current utterance alone, and nothing is recorded into it.
+Distinct from the conversation transcript, which logs everything said
+regardless of this setting.
 
 ## conversation transcript
 

@@ -38,10 +38,12 @@ export function createClaudeReplyAdapter(
   return {
     async reply(speaker: string, content: string): Promise<string> {
       const systemPrompt = buildPersonaSystemPrompt(env.IS_OWNER_VOICE, getReplyLanguage(), env.PERSONA, personaData);
-      const messages = memory.flatMap((exchange) => [
-        { role: "user" as const, content: `${exchange.speaker}: ${exchange.content}` },
-        { role: "assistant" as const, content: exchange.reply },
-      ]);
+      const messages = env.CONVERSATION_MEMORY_ENABLED
+        ? memory.flatMap((exchange) => [
+            { role: "user" as const, content: `${exchange.speaker}: ${exchange.content}` },
+            { role: "assistant" as const, content: exchange.reply },
+          ])
+        : [];
       messages.push({ role: "user" as const, content: `${speaker}: ${content}` });
 
       const replyText = await client.createMessage({
@@ -50,7 +52,9 @@ export function createClaudeReplyAdapter(
         maxTokens: MAX_REPLY_TOKENS,
       });
 
-      memory = [...memory, { speaker, content, reply: replyText }].slice(-MEMORY_WINDOW);
+      if (env.CONVERSATION_MEMORY_ENABLED) {
+        memory = [...memory, { speaker, content, reply: replyText }].slice(-MEMORY_WINDOW);
+      }
 
       return replyText;
     },
